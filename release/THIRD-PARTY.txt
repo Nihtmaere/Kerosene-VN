@@ -7,6 +7,11 @@ ViceHook (MIT) - https://github.com/0x000NULL/vicehook
   and SDL 3 pads, offered upstream as a pull request.
   Licence: ViceHook-LICENSE.txt. Its own third-party notes: ViceHook-NOTICE.md.
 
+worldsmith by worldsmithh (GPL-3.0-or-later) - https://github.com/worldsmithh/WorldSmithTrainerVI
+  Story Status (relationship and criminal profile holds) in this fork, ported to C++ in src/story.cpp from
+  worldsmith's core/src/character.rs. This build is therefore GPL-3.0-or-later: see LICENSE and NOTICE.md,
+  whose attribution term (GPL-3.0 section 7(b)) applies. Kerosene's own code: LICENSE-MIT.
+
 GTA VI NativeDB from ScriptHook VI (CC BY 4.0) - https://github.com/modpapi/scripthook-vi
   Native names and signatures, through ViceHook's natives.h, compiled into Kerosene.asi.
   https://creativecommons.org/licenses/by/4.0/

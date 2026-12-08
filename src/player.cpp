@@ -346,6 +346,7 @@ void reset() {
     State before = S;
     S = State{};
     applyOffs(before);
+    story::reset();
 }
 
 int buildMenu() {
@@ -357,6 +358,7 @@ int buildMenu() {
     // Rows run in the order a player reaches for them: survival, wanted level, money, then movement, stealth and the rest.
     // Cash & Bank is a page of its own: ten rows used in bursts, not every minute.
     const int cashM = ui::create("Cash & Bank");
+    const int storyM = story::buildMenu();
     ui::get(id)
         .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
                 changed(&State::god))
@@ -371,7 +373,8 @@ int buildMenu() {
             setWanted(S.wanted);
             util::notify("Wanted level %d", PLAYER::GET_PLAYER_WANTED_LEVEL(game::me()));
         })
-        .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.");
+        .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.")
+        .link("Story Status", storyM, "Jason and Lucia's relationship and their criminal profiles: see them, hold them. From worldsmith by worldsmithh.");
     noclip::toggleRow(ui::get(id));
     ui::get(id)
         .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
@@ -425,6 +428,7 @@ int buildMenu() {
 void tick(double now) {
     Ped p = game::me();
     if (!p.valid()) return;
+    story::tick(now);
     S.runSpeed = std::max(1.0f, std::min(5.0f, S.runSpeed));
     const float dt = g_lastTick > 0 ? float(now - g_lastTick) : 0.f;
     g_lastTick = now;

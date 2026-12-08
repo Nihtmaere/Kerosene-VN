@@ -251,6 +251,9 @@ How the code is organised, the data files and the research notes are in [docs/DE
 - [openrage](https://github.com/ragetools/openrage) (MIT): the blip natives and names behind Game Minimap Blips.
 - [oakboat/gta6master](https://github.com/oakboat/gta6master) (MIT): the `CLEAR_AREA` flags and the ambient ped density
   native used by World.
+- **worldsmith by worldsmithh** ([WorldSmithTrainerVI](https://github.com/worldsmithh/WorldSmithTrainerVI),
+  GPL-3.0-or-later): Story Status in this fork (`src/story.cpp`), the relationship hold and the criminal profile holds,
+  ported from worldsmith's `core/src/character.rs`. See [NOTICE.md](NOTICE.md).
 
 Each finding was checked against the game exe, and Kerosene's code is its own; `release\THIRD-PARTY.txt` has the details.
 
@@ -259,8 +262,12 @@ contains no game files: the scripts in `tools/` read your own copy.
 
 ## Licence
 
-Kerosene is MIT-licensed (`LICENSE`), copyright (c) 2026 ACDevkit and the Kerosene contributors. The official source is
+**This fork (Kerosene-VN) is GPL-3.0-or-later** (`LICENSE`), because its Story Status page is ported from
+**worldsmith by worldsmithh** (GPL-3.0-or-later): see [NOTICE.md](NOTICE.md). Kerosene's own code keeps the MIT notice
+below, in `LICENSE-MIT`.
+
+Kerosene is MIT-licensed (`LICENSE-MIT` in this fork), copyright (c) 2026 ACDevkit and the Kerosene contributors. The official source is
 [github.com/ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) and the official site is [kerosene.gg](https://kerosene.gg).
-Forks and rebuilds are welcome under the MIT terms: keep the copyright and permission notice in `LICENSE`, and keep the
+Forks and rebuilds are welcome under the MIT terms: keep the copyright and permission notice in `LICENSE-MIT`, and keep the
 third-party credits above and in `release\THIRD-PARTY.txt`, which carry their own terms (the NativeDB and the landmarks
 data need attribution under CC BY 4.0). Third-party parts keep their own licences.

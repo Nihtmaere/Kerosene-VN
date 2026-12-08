@@ -41,6 +41,16 @@ const NativeCheck kChecks[] = {
     {"World", "_SET_WEATHER_TYPE_FROZEN (Keep This Weather)", 0x247EEB5028B53208ull},
     {"World", "_GET_FORCED_WEATHER", 0x0A2C87B322A9F541ull},
     {"World", "CLEAR_AREA", 0x15882A4EC477D569ull},
+    {"Story", "relationship value (0x90E741FD01D39097)", 0x90E741FD01D39097ull},
+    {"Story", "relationship state (0x079CC8ACD422F8FD)", 0x079CC8ACD422F8FDull},
+    {"Story", "set relationship level (0xE511D254B392363D)", 0xE511D254B392363Dull},
+    {"Story", "set relationship state (0x3F29BC097139E9E0)", 0x3F29BC097139E9E0ull},
+    {"Story", "relationship stat (0x3BD829C2732F126A)", 0x3BD829C2732F126Aull},
+    {"Story", "criminal profile score (0xDBC5FD94E329B1B7)", 0xDBC5FD94E329B1B7ull},
+    {"Story", "set criminal profile score (0x4FA3A918D3A62600)", 0x4FA3A918D3A62600ull},
+    {"Story", "criminal profile level (0x6FD083FFCF8D1155)", 0x6FD083FFCF8D1155ull},
+    {"Story", "criminal profile condition (0x8E7E5529D775CC9F)", 0x8E7E5529D775CC9Full},
+    {"Story", "set criminal profile condition (0xB99BA0E3611EFFBB)", 0xB99BA0E3611EFFBBull},
 };
 }  // namespace
 
@@ -306,6 +316,7 @@ int buildMenu() {
         .info("Take Off Everything", "The game's MetaPed removal routine behind it: arcalone (github.com/arcalone), issue #13.")
         .info("Addons", "The addon API, other plugins' pages under Addons: NaVAWU (github.com/NaVAWU), pull request #30.")
         .info("Body Shape", "Body sliders, size, face, fit and bounce: the Modmee Character Editor by Modmee (github.com/Modmee), built on the research of KLVS and Z-ROX; body control names from SixNG by holdmysocks.")
+        .info("Story Status", "Relationship and criminal profile holds: ported from worldsmith by worldsmithh (github.com/worldsmithh/WorldSmithTrainerVI, GPL-3.0-or-later). This build is GPL-3.0-or-later because of it; see LICENSE and NOTICE.md.")
         .info("Offline Only", "Story mode only. Kerosene never touches online play.");
     return id;
 }

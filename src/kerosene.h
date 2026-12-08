@@ -7,6 +7,7 @@
 //   models.cpp     vehicle / ped model lists (data\vehicles.txt, data\peds.txt), validated in game
 //   ui.cpp         theme, drawing, menu engine, input, text entry
 //   player.cpp     Player
+//   story.cpp      Story Status: relationship and criminal profiles held (from worldsmith by worldsmithh, GPL-3.0-or-later)
 //   vehicles.cpp   Vehicle spawner + Vehicle options
 //   metaped.cpp    The live look of a ped (MetaPed): clothes off the ped you control (issue #13)
 //   looks.cpp      Character looks: a ped in one of its own model's looks (pull request #26)
@@ -129,6 +130,11 @@ int buildMenu();
 void tick(double now);
 void reset();
 }  // namespace player
+namespace story {  // Story Status: relationship and criminal profiles, from worldsmith by worldsmithh (GPL-3.0-or-later)
+int buildMenu();
+void tick(double now);  // re-applies what is held, every half second
+void reset();           // hands everything held back to the story
+}  // namespace story
 // Story-mode cash through the game's own inventory code (wallet.cpp). Build 1.0.2.1 only: every call is
 // signature-checked and guarded, and a fault switches it off for the session.
 namespace wallet {

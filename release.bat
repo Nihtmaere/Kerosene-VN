@@ -53,7 +53,9 @@ copy /y build\Kerosene.asi "%STAGE%\mods\" >nul || goto fail
 copy /y "%VICEHOOK_DLL%" "%STAGE%\mods\ViceHook.dll" >nul || goto fail
 xcopy /e /i /q /y data "%STAGE%\mods\Kerosene" >nul || goto fail
 copy /y CHANGELOG.md "%STAGE%\CHANGELOG.md" >nul || goto fail
-copy /y LICENSE "%STAGE%\licenses\Kerosene-LICENSE.txt" >nul || goto fail
+copy /y LICENSE "%STAGE%\licenses\LICENSE-GPL-3.0.txt" >nul || goto fail
+copy /y LICENSE-MIT "%STAGE%\licenses\Kerosene-LICENSE.txt" >nul || goto fail
+copy /y NOTICE.md "%STAGE%\licenses\NOTICE.md" >nul || goto fail
 copy /y sdk\vicehook\LICENSE "%STAGE%\licenses\ViceHook-LICENSE.txt" >nul || goto fail
 copy /y sdk\vicehook\NOTICE.md "%STAGE%\licenses\ViceHook-NOTICE.md" >nul || goto fail
 copy /y release\THIRD-PARTY.txt "%STAGE%\licenses\THIRD-PARTY.txt" >nul || goto fail

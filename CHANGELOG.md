@@ -5,6 +5,15 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## Kerosene-VN (fork, unreleased)
+
+- **Story Status** (Player > Story Status, EXP): read and hold Jason and Lucia's **relationship** (Running on Empty, Not
+  So Hot, Crazy in Love, Hot Together) and each one's **criminal profile** (Psycho, Violent, Hardened, Professional; holding
+  one also lifts Irredeemable). Held values are put back every half second; The game decides restores what was there
+  before. Ported from **worldsmith by worldsmithh** (GPL-3.0-or-later), so this fork is GPL-3.0-or-later (`LICENSE`,
+  `NOTICE.md`); Kerosene's MIT notice is in `LICENSE-MIT`. Not yet tried in game in this port.
+- Menu Settings > Diagnostics lists the ten Story Status natives.
+
 ## 0.10.0-alpha (2026-12-08)
 
 **Addons: other plugins can now add their own pages to Kerosene's menu.** Copy an addon's `.asi` next to `Kerosene.asi`
