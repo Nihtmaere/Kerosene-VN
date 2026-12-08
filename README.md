@@ -9,6 +9,8 @@ A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under *
 
 **[Download the latest release](https://github.com/ACDevkit/Kerosene/releases/latest)** · [kerosene.gg](https://kerosene.gg)
 
+**Community:** [Discord](https://discord.gg/sDN7XhsYy7) · [Fluxer](https://fluxer.gg/FzUNNmdM) · [YouTube](https://www.youtube.com/@GetKerosene) · [X](https://x.com/KEROSENEGG)
+
 **New in 0.10.0: Addons.** Other plugins can now add their own pages to Kerosene's menu. Drop an addon's `.asi` next
 to `Kerosene.asi` and its pages show under **Addons** on the main menu; making your own takes one C header and two
 functions (see [Addons](#addons), [docs/ADDONS.md](docs/ADDONS.md) and [kerosene.gg/addons](https://kerosene.gg/addons/)).
@@ -204,3 +206,61 @@ with `inc\natives.h`. The version lives in `src\version.h`: bump it and add a `C
 you hand out.
 
 How the code is organised, the data files and the research notes are in [docs/DEVELOPING.md](docs/DEVELOPING.md). Writing your own menu pages as an addon: [docs/ADDONS.md](docs/ADDONS.md); the examples are in `examples\`.
+
+## Credits
+
+- [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Kerosene runs on. Its SDK headers ship in
+  `sdk\vicehook` (with its licence and notices). The zip's `ViceHook.dll` and larp loader are built from the
+  [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) branch: upstream 0.3.2 (which merged the
+  darner support, [pull request #3](https://github.com/0x000NULL/vicehook/pull/3)) plus larp support and SDL 3 pads,
+  offered upstream as a pull request.
+- ScriptHook VI's GTA VI NativeDB (CC BY 4.0): native names and signatures, through ViceHook's `natives.h`.
+- ViceViewerVI / OpenVI-CE public name list (MIT): model names.
+- vicerpf: archive tool used by the data scripts in `tools/`.
+- [arcalone](https://github.com/arcalone) ([issue #13](https://github.com/ACDevkit/Kerosene/issues/13)): found why Take
+  Off Everything failed and the game's MetaPed removal routine and base-body layers behind the new one, and tested it.
+- [nvianin](https://github.com/nvianin) ([issue #1](https://github.com/ACDevkit/Kerosene/issues/1)): the CMetaPed
+  load-and-equip path (item key, all-LOD mask, loading, RemoveMetaPedItem, ped checks) behind the wardrobe for NPCs,
+  spawned peds and models, tested under larp, and the crash to avoid with the game's own async equip.
+- [dschmidt10](https://github.com/dschmidt10) ([pull request #26](https://github.com/ACDevkit/Kerosene/pull/26)): Character
+  Looks, any ped in one of its model's own looks, tested in game. The game routines and their order come from the
+  [Protagonist Swap Mod](https://github.com/Sweet-Victory/protagonist-swap-mod) by Sweet-Victory (GPL-3.0-or-later;
+  Kerosene's `looks.cpp` is its own code calling the game).
+- [lemonteaau](https://github.com/lemonteaau) ([pull request #16](https://github.com/ACDevkit/Kerosene/pull/16)): No Ragdoll that holds against explosions, and the
+  high-fall recovery, tested in game.
+- [NaVAWU](https://github.com/NaVAWU) ([pull request #30](https://github.com/ACDevkit/Kerosene/pull/30)): the addon API
+  (`include/kerosene_addon.h`, `src/addons.cpp`, `docs/ADDONS.md`, the two examples and their simulator test).
+- [Modmee](https://github.com/Modmee) ([Modmee Character Editor](https://github.com/Modmee/modmee-character-editor),
+  GPL-3.0-or-later, used with its author's permission): how Body Shape works, the body controls, size, the pose hook,
+  face shape, clothes fit, bounce and standing height. Kerosene's `bodyshape.cpp` is its own code written from it.
+- KLVS and Z-ROX: the research and data the Modmee Character Editor is built on (the body-control store, the setter and
+  the bone look-up).
+- SixNG by holdmysocks, the library behind OpenVI by TheoBIET (GPL-3.0): the game's own
+  names of the body controls.
+- [xuanwoa](https://github.com/xuanwoa) ([pull request #15](https://github.com/ACDevkit/Kerosene/pull/15)): the translation system (`src/i18n.cpp`, `data/locales`,
+  `docs/TRANSLATING.md`, `tools/validate_locales.py`) and the Simplified Chinese translation.
+- [wangziyi12939](https://github.com/wangziyi12939): an independent zh-CN implementation shared on pull request #15
+  (CJK text width and wrapping, non-Latin titles in the normal font), which the Chinese wrapping follows.
+- [GTA VI Landmarks Data](https://map.gtadb.org) (CC BY 4.0) by gtadb.org and contributors: the positions in
+  `locations.txt`. Changes: reformatted for Kerosene, regions and categories added, only places with a position kept.
+- [KillianG/gta6-mod-sdk](https://github.com/KillianG/gta6-mod-sdk) and [letilav0/VISE](https://github.com/letilav0/VISE)
+  (MIT): how to reach the wallet (Add / Set Cash, BuckMe); VISE and KillianG's gta6-cheat-menu: the weapon carry limits
+  behind Loadouts; VISE: the vehicle mod component the `vmod` probe reads.
+- [ChuangHoward902/first-person-native](https://github.com/ChuangHoward902/first-person-native) (MIT): the camera fields
+  and call behind First Person.
+- [openrage](https://github.com/ragetools/openrage) (MIT): the blip natives and names behind Game Minimap Blips.
+- [oakboat/gta6master](https://github.com/oakboat/gta6master) (MIT): the `CLEAR_AREA` flags and the ambient ped density
+  native used by World.
+
+Each finding was checked against the game exe, and Kerosene's code is its own; `release\THIRD-PARTY.txt` has the details.
+
+Not affiliated with Rockstar Games or Take-Two. Story mode only; Kerosene never touches online play. This repository
+contains no game files: the scripts in `tools/` read your own copy.
+
+## Licence
+
+Kerosene is MIT-licensed (`LICENSE`), copyright (c) 2026 ACDevkit and the Kerosene contributors. The official source is
+[github.com/ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) and the official site is [kerosene.gg](https://kerosene.gg).
+Forks and rebuilds are welcome under the MIT terms: keep the copyright and permission notice in `LICENSE`, and keep the
+third-party credits above and in `release\THIRD-PARTY.txt`, which carry their own terms (the NativeDB and the landmarks
+data need attribution under CC BY 4.0). Third-party parts keep their own licences.
