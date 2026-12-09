@@ -46,7 +46,9 @@ std::vector<Request> g_requests;
 bool g_spawnJob = false;
 
 // ---- options state ----
-bool g_god = false, g_autoRepair = false;
+bool g_god = false, g_autoRepair = false, g_infFuel = false;
+// SET_PETROL_LEVEL_FRACTION (1.0 = full tank), as worldsmith by worldsmithh uses it for Refuel and Infinite fuel.
+void refuel(const Vehicle& v) { _UNNAMED::_0x27AF2B2CB362AC7B(v, 1.0f); }
 int g_power = 0;       // index into kPower
 int g_topSpeed = 0;    // percent added (MODIFY_VEHICLE_TOP_SPEED)
 double g_nextSlow = 0;
@@ -732,6 +734,11 @@ int buildOptions() {
             Vehicle v = needVehicle();
             if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
         })
+        .action("Refuel", "Fills the tank of the vehicle you're in. From worldsmith by worldsmithh.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) { refuel(v); util::notify("Tank filled"); }
+        })
+        .toggle("Infinite Fuel", &g_infFuel, "Keeps the tank of the vehicle you're in full. From worldsmith by worldsmithh.").remember("veh_infinite_fuel")
         .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.").remember("veh_auto_repair")
         .toggle("Indestructible", &g_god, "Your vehicle can't be damaged and its tyres can't burst.", [] {
             Vehicle v = game::vehicle();
@@ -833,6 +840,7 @@ void tick(double now) {
         VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, FALSE);
     }
     if (g_autoRepair) repair(v);
+    if (g_infFuel) refuel(v);
     static Vehicle s_topApplied;
     if (g_topSpeed > 0 && s_topApplied != v) {
         VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));  // once per vehicle you get into

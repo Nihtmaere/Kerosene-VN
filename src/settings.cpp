@@ -158,7 +158,7 @@ int buildMenu() {
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
         .toggle("Remember My Options", &ui::rememberToggles,
                 "On: the cheats you switch on (God Mode, Never Wanted, Unlimited Stamina and Focus, No Ragdoll, Run Speed, "
-                "Police / Everyone Ignore You, Infinite Ammo, No Reload, One-Hit Kills, vehicle Auto Repair and Indestructible, "
+                "Police / Everyone Ignore You, Infinite Ammo, No Reload, One-Hit Kills, vehicle Infinite Fuel, Auto Repair and Indestructible, "
                 "No Random Police) are saved to settings.ini and switched back on the next time the game starts. "
                 "Off: every game starts with them off.", persist)
         .toggle("Experimental Options", &s.experimental,
