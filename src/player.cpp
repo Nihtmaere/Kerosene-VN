@@ -243,13 +243,6 @@ void noteCashChanged() {
     const int64_t c = walletNow();
     if (c >= 1) g_lockedCash = c;
 }
-int g_buckIdx = 4;  // $100,000
-const int64_t kBuckSteps[] = {1000, 5000, 15000, 50000, 100000, 500000, 1000000, 10000000, 100000000, 999999999};
-std::vector<std::string> buckLabels() {
-    std::vector<std::string> v;
-    for (int64_t a : kBuckSteps) v.push_back(money(a));
-    return v;
-}
 // Player > BuckMe: your bank balance as the game counts it (every bank account), at most once a second while on screen.
 std::string buckText() {
     static double s_next = 0;
@@ -259,19 +252,6 @@ std::string buckText() {
     s_next = t + 1.0;
     int64_t all[4] = {};
     return s_text = wallet::balances(all) == wallet::Result::Ok ? money(all[1]) : "n/a";
-}
-void buckChange(bool absolute) {
-    const int64_t amount = kBuckSteps[std::max(0, std::min(g_buckIdx, int(sizeof kBuckSteps / sizeof *kBuckSteps) - 1))];
-    int64_t before = 0, after = 0;
-    const wallet::Result r = absolute ? wallet::set(amount, &before, &after, wallet::Bucket::Bank)
-                                      : wallet::add(amount, &before, &after, wallet::Bucket::Bank);
-    if (r == wallet::Result::Ok) {
-        if (g_lockBuck) g_lockedBuck = std::max(g_lockedBuck, after);
-        util::notify("BuckMe %s -> %s. The game's bank screens show it once you open them", money(before).c_str(), money(after).c_str());
-        if (after < before + amount && !absolute) util::notify("BuckMe holds at most %s here", money(wallet::kBuckMeCap).c_str());
-    }
-    else if (r == wallet::Result::AtLimit) util::notify("BuckMe is already at %s", money(wallet::kBuckMeCap).c_str());
-    else util::notify("BuckMe not changed: %s", wallet::text(r));
 }
 // Add Cash (0.10.1): the game pays the character you control (a job: it waits for the game to book it). It works from $0,
 // and for an NPC or model you play as that has a wallet of its own. Where that can't run, the wallet's own change.
@@ -541,7 +521,7 @@ int buildMenu() {
         .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars.", changed(&State::neverWanted)).remember("never_wanted")
         .link("Wanted Level", wantedM, "Clear it, set it from 0 to 6 stars, or lock it.")
         .val(wantedText)
-        .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.")
+        .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to, set and lock the wallet.")
         .link("Criminal Profile", criminalM, "Jason's and Lucia's criminal profile, from Professional to Irredeemable: set it, "
               "fine-tune its score, or lock it.")
         .link("Relationship", relationM, "Jason and Lucia's relationship, from 0 to 100: see it, set it past what the story "
@@ -644,24 +624,17 @@ int buildMenu() {
             util::notify("Cash locked on %s", money(g_lockedCash).c_str());
         });
         if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
-        const char* buckTail = " Your bank balance is BuckMe plus any savings account; Add raises BuckMe. The row above shows the new balance at once; the "
-                               "game's bank screens catch up when you open them. At most $999,999,999. Works through the game's inventory code on game build 1.0.2.1 only.";
+        // Kerosene-VN: no BuckMe writes. They change only the balance the game shows, not the real one, and while the two
+        // differ the game refuses every bank transaction (purchases charged to BuckMe, the ATM, savings transfers) until a
+        // reload puts the real balance back (seen in game, 2026-12-09). Lock BuckMe writes the same way, so it's off too.
+        const char* off = "Switched off in Kerosene-VN: Kerosene can only change the balance the game shows, not your real bank balance. "
+                          "While the two differ the game refuses every bank transaction (purchases charged to BuckMe, the ATM, savings "
+                          "transfers). If that happened, quit and reload: the game puts your real balance back. Use Add Cash instead.";
         ui::get(cashM)
             .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. n/a while it can't be read.", buckText).exp()
-            .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
-            .action("Add BuckMe", ok ? std::string("Adds the BuckMe Amount to your BuckMe balance.") + buckTail : "Not available: " + why + ".", [] { buckChange(false); });
-        if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
-        ui::get(cashM).toggle("Lock BuckMe", &g_lockBuck, "Keeps your BuckMe balance from going down: what you spend from it is put "
-                              "back within a couple of seconds (money you earn stays). Add BuckMe raises the amount it keeps.", [] {
-            if (!g_lockBuck) return;
-            g_lockedBuck = buckNow();
-            if (g_lockedBuck < 0) { g_lockBuck = false; return util::notify("BuckMe can't be locked now (it can't be read)"); }
-            util::notify("BuckMe locked on %s", money(g_lockedBuck).c_str());
-        });
-        if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
-        ui::get(cashM)
-            .action("Set BuckMe", "Not available yet: setting the BuckMe balance doesn't work reliably, so it's switched off. Use Add BuckMe.", [] {})
-            .na();
+            .action("Add BuckMe", off, [] {}).na()
+            .action("Lock BuckMe", off, [] {}).na()
+            .action("Set BuckMe", off, [] {}).na();
     }
     return id;
 }

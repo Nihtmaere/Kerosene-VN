@@ -5,6 +5,17 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## Kerosene-VN (fork of 0.10.1-alpha, unreleased)
+
+- **Remember My Options** (Menu Settings, on by default): God Mode, Never Wanted, Unlimited Stamina and Focus, No Ragdoll,
+  Run Speed, Police / Everyone Ignore You, Infinite Ammo, No Reload, One-Hit Kills, vehicle Infinite Fuel, Auto Repair and
+  Indestructible, No Key Needed and No Random Police are saved to settings.ini (keep_*) and switched back on at the next game
+  start. Switching one off forgets it; Turn Everything Off saves them off; Unload keeps them.
+- **Add BuckMe, Lock BuckMe and Set BuckMe are N/A.** They write the bank stack the game shows, not the real balance; while
+  the two differ the game refuses purchases charged to BuckMe, ATM withdrawals and savings transfers, until a reload puts
+  the real balance back (seen in game on 2026-12-09). The BuckMe row still shows the balance; Add / Set / Lock Cash are as released.
+- GitHub Actions builds Kerosene.asi on every push to main or a vn-* branch (artifact Kerosene-asi).
+
 ## 0.10.1-alpha (2026-12-09)
 
 **Nerr and Vodka, play as or copy any NPC, Saved NPCs, Infinite Fuel and Focus, Criminal Profile, Relationship, six

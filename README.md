@@ -1,5 +1,11 @@
 # Kerosene v0.10.1-alpha
 
+> **Kerosene-VN** is a personal fork of [Kerosene](https://github.com/ACDevkit/Kerosene) 0.10.1-alpha by ACDevkit, with two changes:
+> **Remember My Options** (Menu Settings: the cheats you switch on come back at the next game start) and **Add / Lock / Set BuckMe
+> switched off** (they change only the balance the game shows, and the game then refuses every bank transaction until a reload).
+> Everything else is Kerosene as released. Builds come from GitHub Actions (artifact `Kerosene-asi`). MIT, as Kerosene.
+
+
 <img width="2560" height="1369" alt="darner v2026 12 02 03-test_5KqHjylS3Q" src="https://github.com/user-attachments/assets/b0f86cd1-7500-45b1-8f2f-5f3111240581" />
 
 ![Watch the Kerosene 0.9.0 showcase](https://www.youtube.com/watch?v=_8GTZNQ_laI)
