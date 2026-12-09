@@ -7,6 +7,8 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
 
 ## Kerosene-VN (fork, unreleased)
 
+- Player: Unlimited Focus toggle keeps the focus meter full (from worldsmith by worldsmithh).
+
 - **Story Status** (Player > Story Status, EXP): read and hold Jason and Lucia's **relationship** (Running on Empty, Not
   So Hot, Crazy in Love, Hot Together) and each one's **criminal profile** (Psycho, Violent, Hardened, Professional; holding
   one also lifts Irredeemable). Held values are put back every half second; The game decides restores what was there

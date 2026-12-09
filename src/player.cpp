@@ -378,6 +378,7 @@ int buildMenu() {
     noclip::toggleRow(ui::get(id));
     ui::get(id)
         .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
+        .toggle("Unlimited Focus", &S.focus, "Keeps the focus meter full, so focus (slow-motion aim) never runs out. From worldsmith by worldsmithh.")
         .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll))
         .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "How fast you walk, run and sprint on foot, up to 5x (2x is a fast sprint, 5x keeps up with traffic). You're pushed along the way you're moving while you're on the ground; a jump keeps your speed but never adds to it.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
@@ -455,6 +456,7 @@ void tick(double now) {
     if (S.everyoneIgnore) PLAYER::SET_EVERYONE_IGNORE_PLAYER(p, TRUE);
     if (S.neverWanted) PLAYER::SET_MAX_WANTED_LEVEL(0);
     if (S.stamina) PED::_RESTORE_PED_STAMINA(p, 100.f);
+    if (S.focus) PLAYER::_0x74C5D2DAF356C98E(p, 0, 1.0f);  // fill the special ability (focus) meter; worldsmith by worldsmithh
 }
 
 }  // namespace player
