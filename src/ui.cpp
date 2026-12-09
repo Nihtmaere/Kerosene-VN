@@ -401,6 +401,76 @@ Menu& Menu::exp() { if (!items.empty()) items.back().badge = Badge::Exp; return 
 Menu& Menu::na() { if (!items.empty()) items.back().badge = Badge::NA; return *this; }
 Menu& Menu::val(std::function<std::string()> v) { if (!items.empty()) items.back().value = std::move(v); return *this; }
 
+// ---- remembered rows ----------------------------------------------------------------------------------------------
+namespace {
+struct Kept {
+    std::string key;
+    bool* b = nullptr;
+    int* i = nullptr;
+    float* f = nullptr;
+    int imin = 0, imax = 0, idef = 0;
+    float fmin = 0, fmax = 0, fdef = 0;
+    bool bdef = false;
+};
+std::vector<Kept> g_kept;
+bool g_keptLoaded = false;  // until loadRemembered ran, a settings.ini save keeps the keep_* values already on disk
+}  // namespace
+
+bool rememberToggles = true;
+
+Menu& Menu::remember(const char* key) {
+    if (items.empty() || !key || !*key) return *this;
+    Item& it = items.back();
+    it.keep = key;
+    for (const Kept& k : g_kept)
+        if (k.key == it.keep) return *this;  // a menu built twice registers once
+    Kept k;
+    k.key = it.keep;
+    if (it.type == Type::Toggle && it.b) { k.b = it.b; k.bdef = *it.b; }
+    else if ((it.type == Type::Int || it.type == Type::List) && it.i) {
+        k.i = it.i; k.idef = *it.i;
+        k.imin = it.type == Type::List ? 0 : it.imin;
+        k.imax = it.type == Type::List ? std::max(0, int(it.opts.size()) - 1) : it.imax;
+    } else if (it.type == Type::Float && it.f) { k.f = it.f; k.fdef = *it.f; k.fmin = it.fmin; k.fmax = it.fmax; }
+    else return *this;
+    g_kept.push_back(std::move(k));
+    return *this;
+}
+
+void loadRemembered() {
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    rememberToggles = ini.geti("remember_toggles", 1) != 0;
+    g_keptLoaded = true;
+    if (!rememberToggles) return;
+    for (const Kept& k : g_kept) {
+        const std::string name = "keep_" + k.key;
+        if (k.b) *k.b = ini.geti(name, *k.b) != 0;
+        else if (k.i) *k.i = std::max(k.imin, std::min(k.imax, ini.geti(name, *k.i)));
+        else if (k.f) *k.f = std::max(k.fmin, std::min(k.fmax, ini.getf(name, *k.f)));
+    }
+    const int on = rememberedCount();
+    if (on) util::log("remembered: %d option%s switched back on from settings.ini", on, on == 1 ? "" : "s");
+}
+
+void writeRemembered(util::Ini& ini) {
+    if (!g_keptLoaded) return;  // a save before the menus were built: leave what's in the file
+    ini.seti("remember_toggles", rememberToggles);
+    for (const Kept& k : g_kept) {
+        const std::string name = "keep_" + k.key;
+        if (k.b) ini.seti(name, *k.b);
+        else if (k.i) ini.seti(name, *k.i);
+        else if (k.f) ini.setf(name, *k.f);
+    }
+}
+
+int rememberedCount() {
+    int n = 0;
+    for (const Kept& k : g_kept)
+        if ((k.b && *k.b != k.bdef) || (k.i && *k.i != k.idef) || (k.f && std::fabs(*k.f - k.fdef) > 1e-6f)) ++n;
+    return n;
+}
+
 static void runRebuild(int id) {
     Menu& m = get(id);
     if (m.rebuild) {
@@ -1133,6 +1203,7 @@ void adjust(Item& it, int dir) {
     default: break;
     }
     if (changed && it.fn) it.fn();
+    if (changed && !it.keep.empty()) settingsm::save();  // remembered row: settings.ini keeps its new value
 }
 
 void activate(Item& it) {

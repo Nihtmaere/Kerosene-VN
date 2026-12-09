@@ -167,6 +167,7 @@ struct Item {
     int target = -1;
     Badge badge = Badge::None;
     std::function<std::string()> value;  // optional right-hand text (Action/Info/Link)
+    std::string keep;                    // remembered across game starts under settings.ini keep_<keep> (see Menu::remember)
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -191,6 +192,9 @@ struct Menu {
     Menu& exp();                       // marks the last item experimental (EXP badge)
     Menu& na();                        // marks the last item unavailable (N/A badge, does nothing)
     Menu& val(std::function<std::string()> v);  // right-hand text for the last item
+    // Remembers the last toggle / number row across game starts (settings.ini keep_<key>). Only for rows whose
+    // effect the feature's own tick applies from the value alone: restoring sets the value, it doesn't run onChange.
+    Menu& remember(const char* key);
 };
 
 int create(const char* title, const char* image = nullptr);
@@ -268,6 +272,11 @@ int themeCount();
 std::string themeFile(int idx);           // "" for a built-in theme
 int themeByFile(const std::string& file); // -1 if that file isn't there
 int reloadThemes();                       // re-scan themes\ (also done whenever the menu opens); returns how many
+// Remembered rows (Menu::remember): restored once after the menus are built, written with settings.ini.
+extern bool rememberToggles;               // settings.ini remember_toggles (default on)
+void loadRemembered();                     // after buildMenus: reads remember_toggles and, when on, every keep_* value
+void writeRemembered(util::Ini& ini);      // settingsm::save: remember_toggles and the current keep_* values
+int rememberedCount();                     // remembered rows that are on (or off their default) right now
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;

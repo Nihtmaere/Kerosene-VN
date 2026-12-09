@@ -362,8 +362,10 @@ int buildMenu() {
     ui::get(id)
         .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
                 changed(&State::god))
+        .remember("god")
         .action("Heal & Restore Vitals", "Full health and all six vitals.", [] { heal(); util::notify("Healed"); })
         .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars.", changed(&State::neverWanted))
+        .remember("never_wanted")
         .action("Clear Wanted Level", "Clears your current wanted level.", [] {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(game::me());
             util::notify("Wanted level cleared");
@@ -377,14 +379,15 @@ int buildMenu() {
         .link("Story Status", storyM, "Jason and Lucia's relationship and their criminal profiles: see them, hold them. From worldsmith by worldsmithh.");
     noclip::toggleRow(ui::get(id));
     ui::get(id)
-        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
-        .toggle("Unlimited Focus", &S.focus, "Keeps the focus meter full, so focus (slow-motion aim) never runs out. From worldsmith by worldsmithh.")
-        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll))
+        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.").remember("stamina")
+        .toggle("Unlimited Focus", &S.focus, "Keeps the focus meter full, so focus (slow-motion aim) never runs out. From worldsmith by worldsmithh.").remember("focus")
+        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll)).remember("no_ragdoll")
         .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "How fast you walk, run and sprint on foot, up to 5x (2x is a fast sprint, 5x keeps up with traffic). You're pushed along the way you're moving while you're on the ground; a jump keeps your speed but never adds to it.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
+        .remember("run_speed")
         .toggle("Invisible", &S.invisible, "Hides your character.", changed(&State::invisible))
-        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore))
-        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore))
+        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore)).remember("police_ignore")
+        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore)).remember("everyone_ignore")
         .toggle("Freeze Player", &S.freeze, "Locks your character in place.", changed(&State::freeze));
     firstperson::rows(ui::get(id));
     ui::get(id)

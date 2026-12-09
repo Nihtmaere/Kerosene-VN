@@ -786,10 +786,10 @@ int buildMenu() {
 
     ui::get(ammo)
         .action("Refill All Ammo", "Max ammo for every weapon.", [] { validate(); refillAll(); util::notify("Ammo refilled"); })
-        .toggle("Infinite Ammo", &g_infAmmo, "Keeps the weapon in your hands full.")
+        .toggle("Infinite Ammo", &g_infAmmo, "Keeps the weapon in your hands full.").remember("infinite_ammo")
         .toggle("No Reload", &g_noReload, "Bottomless magazine.", [] {
             if (!g_noReload) WEAPON::SET_PED_INFINITE_AMMO_CLIP(game::me(), FALSE);
-        })
+        }).remember("no_reload")
         .action("Remove All Ammo", "Empties every weapon.", [] { WEAPON::_REMOVE_ALL_PED_AMMO(game::me()); });
 
     ui::get(gun)
@@ -797,7 +797,7 @@ int buildMenu() {
         .integer("Explosion Type", &g_explosionType, 0, 80, 1, "%d", "The game's explosion type for Explosive rounds.")
         .real("Explosion Size", &g_explosionSize, 0.1f, 10.f, 0.1f, "%.1fx", "Explosion scale.")
         .toggle("Explosion Sound", &g_explosionSound, "Audible explosions.")
-        .toggle("One-Hit Kills", &g_oneHit, "Any ped you shoot dies at once.");
+        .toggle("One-Hit Kills", &g_oneHit, "Any ped you shoot dies at once.").remember("one_hit");
     return id;
 }
 

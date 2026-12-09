@@ -732,7 +732,7 @@ int buildOptions() {
             Vehicle v = needVehicle();
             if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
         })
-        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.")
+        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.").remember("veh_auto_repair")
         .toggle("Indestructible", &g_god, "Your vehicle can't be damaged and its tyres can't burst.", [] {
             Vehicle v = game::vehicle();
             if (!g_god && v.valid()) {
@@ -740,7 +740,7 @@ int buildOptions() {
                 VEHICLE::SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(v, TRUE);
                 VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, TRUE);
             }
-        })
+        }).remember("veh_indestructible")
         .list("Engine Power", &g_power, powers, "Engine power multiplier, held every frame while you drive.", [] {
             Vehicle v = game::vehicle();
             if (g_power == 0 && v.valid()) VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE(v, 1.0f);
