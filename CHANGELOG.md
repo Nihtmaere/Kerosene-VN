@@ -7,6 +7,7 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
 
 ## Kerosene-VN (fork, unreleased)
 
+- BuckMe: Add BuckMe stops at $100,000, the game's account limit (above it the money can't be spent), and the new Player > Cash & Bank > Bring BuckMe Under the Limit sets an over-limit balance to $99,999.
 - Remember My Options (Menu Settings, on by default): the cheats you switch on (God Mode, Never Wanted, Unlimited Stamina and Focus, No Ragdoll, Run Speed, Police / Everyone Ignore You, Infinite Ammo, No Reload, One-Hit Kills, vehicle Auto Repair and Indestructible, No Random Police) are saved to settings.ini and switched back on at the next game start. Switching one off forgets it; Remember My Options off starts every game with them off.
 - Player: Unlimited Focus toggle keeps the focus meter full (from worldsmith by worldsmithh).
 

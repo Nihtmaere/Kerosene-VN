@@ -140,7 +140,8 @@ void reset();           // hands everything held back to the story
 namespace wallet {
 enum class Result { Ok, Unsupported, NoPlayer, NotReady, NoCashItem, Invalid, AtLimit, Faulted };
 enum class Bucket { Wallet, Bank, Stash };  // the game's three money containers; BuckMe is one of Bank / Stash (research\cash\NOTES.md)
-constexpr int64_t kBuckMeCap = 999999999;  // the most Kerosene puts in BuckMe (VISE's cap; the game's own account limits only apply to deposits)
+constexpr int64_t kBuckMeCap = 100000;  // the most Kerosene puts in BuckMe: above the game's $100,000 account limit BuckMe can't be spent (Kerosene-VN, 2026-12-09)
+constexpr int64_t kBuckMeSafe = 99999;  // what Bring BuckMe Under the Limit sets an over-limit balance to
 constexpr int64_t kWalletCap = 20000;       // pocket cash is capped by the game at $20,000 per character; above it, shops reject purchases
 const char* text(Result r);
 bool supported(std::string* why = nullptr);

@@ -172,7 +172,7 @@ std::vector<std::string> cashLabels() {
     return v;
 }
 int g_buckIdx = 4;  // $100,000
-const int64_t kBuckSteps[] = {1000, 5000, 15000, 50000, 100000, 500000, 1000000, 10000000, 100000000, 999999999};
+const int64_t kBuckSteps[] = {1000, 5000, 15000, 50000, 100000};  // BuckMe stops at the game's $100,000 account limit
 std::vector<std::string> buckLabels() {
     std::vector<std::string> v;
     for (int64_t a : kBuckSteps) v.push_back(money(a));
@@ -198,6 +198,16 @@ void buckChange(bool absolute) {
         if (after < before + amount && !absolute) util::notify("BuckMe holds at most %s here", money(wallet::kBuckMeCap).c_str());
     }
     else if (r == wallet::Result::AtLimit) util::notify("BuckMe is already at %s", money(wallet::kBuckMeCap).c_str());
+    else util::notify("BuckMe not changed: %s", wallet::text(r));
+}
+// Above the game's $100,000 account limit BuckMe can't be spent: put it back just under the limit.
+void buckUnderLimit() {
+    int64_t all[4] = {};
+    if (wallet::balances(all) != wallet::Result::Ok) return util::notify("BuckMe can't be read right now");
+    if (all[1] <= wallet::kBuckMeCap) return util::notify("BuckMe is %s: already within the %s limit", money(all[1]).c_str(), money(wallet::kBuckMeCap).c_str());
+    int64_t before = 0, after = 0;
+    const wallet::Result r = wallet::set(wallet::kBuckMeSafe, &before, &after, wallet::Bucket::Bank);
+    if (r == wallet::Result::Ok) util::notify("BuckMe %s -> %s. The game's bank screens show it once you open them", money(before).c_str(), money(after).c_str());
     else util::notify("BuckMe not changed: %s", wallet::text(r));
 }
 void cashChange(bool absolute) {
@@ -416,11 +426,15 @@ int buildMenu() {
             .action("Set Cash", ok ? std::string("Sets your wallet to exactly the Cash Amount.") + tail : "Not available: " + why + ".", [] { cashChange(true); });
         if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
         const char* buckTail = " Your bank balance is BuckMe plus any savings account; Add raises BuckMe. The row above shows the new balance at once; the "
-                               "game's bank screens catch up when you open them. At most $999,999,999. Works through the game's inventory code on game build 1.0.2.1 only.";
+                               "game's bank screens catch up when you open them. At most $100,000, the game's own account limit (above it BuckMe can't be spent). Works through the game's inventory code on game build 1.0.2.1 only.";
         ui::get(cashM)
             .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. n/a while it can't be read.", buckText).exp()
             .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
             .action("Add BuckMe", ok ? std::string("Adds the BuckMe Amount to your BuckMe balance.") + buckTail : "Not available: " + why + ".", [] { buckChange(false); });
+        if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
+        ui::get(cashM)
+            .action("Bring BuckMe Under the Limit", ok ? std::string("Over the game's $100,000 BuckMe limit the money can't be spent. This sets an over-limit "
+                    "balance to $99,999 (a balance within the limit is left alone).") + buckTail : "Not available: " + why + ".", [] { buckUnderLimit(); });
         if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
         ui::get(cashM)
             .action("Set BuckMe", "Not available yet: setting the BuckMe balance doesn't work reliably, so it's switched off. Use Add BuckMe.", [] {})
