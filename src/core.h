@@ -168,6 +168,7 @@ struct Item {
     int target = -1;
     Badge badge = Badge::None;
     std::function<std::string()> value;  // optional right-hand text (Action/Info/Link)
+    std::string keep;                    // remembered across game starts under settings.ini keep_<keep> (see Menu::remember)
     std::function<void()> onRight;       // optional second action, on one press of Right (woxa99, #20): Saved NPCs
     std::string rightHint;               // what it does, for the footer ("Save Here")
     bool wrap = true;                    // List: past the last option back to the first (noWrap(): stops at the ends)
@@ -197,6 +198,9 @@ struct Menu {
     Menu& na();                        // marks the last item unavailable (N/A badge, does nothing)
     Menu& val(std::function<std::string()> v);  // right-hand text for the last item
     Menu& right(std::function<void()> fn, std::string hint = "Action");  // a second action for the last item, on Right
+    // Remembers the last toggle / number row across game starts (settings.ini keep_<key>). Only for rows whose
+    // effect the feature's own tick applies from the value alone: restoring sets the value, it doesn't run onChange.
+    Menu& remember(const char* key);
     Menu& noWrap();                              // the last item (a list) stops at its first and last option
     Menu& onEnter(std::function<void()> fn);     // the last item (a list): run fn on select, not on each change
 };
@@ -278,6 +282,11 @@ int themeCount();
 std::string themeFile(int idx);           // "" for a built-in theme
 int themeByFile(const std::string& file); // -1 if that file isn't there
 int reloadThemes();                       // re-scan themes\ (also done whenever the menu opens); returns how many
+// Remembered rows (Menu::remember, Kerosene-VN): restored once after the menus are built, written with settings.ini.
+extern bool rememberToggles;               // settings.ini remember_toggles (default on)
+void loadRemembered();                     // after buildMenus: reads remember_toggles and, when on, every keep_* value
+void writeRemembered(util::Ini& ini);      // settingsm::save: remember_toggles and the current keep_* values
+int rememberedCount();                     // remembered rows that are on (or off their default) right now
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;

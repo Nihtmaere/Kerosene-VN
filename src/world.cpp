@@ -321,7 +321,7 @@ int buildWorld() {
         .toggle("No Random Police", &g_noCops,
                 "No ambient police are created (patrols). Police sent after a wanted level still come.",
                 [] { PED::SET_CREATE_RANDOM_COPS(g_noCops ? FALSE : TRUE); })
-        .exp()
+        .exp().remember("no_random_police")
         .list("Gravity", &g_gravity, names(kGravity), "World gravity level. Turn Everything Off sets it back to Normal.",
               [] { MISC::SET_GRAVITY_LEVEL(g_gravity); })
         .exp()

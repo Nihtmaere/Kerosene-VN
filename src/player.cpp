@@ -536,8 +536,9 @@ int buildMenu() {
     ui::get(id)
         .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
                 changed(&State::god))
+        .remember("god")
         .action("Heal & Restore Vitals", "Full health and all six vitals.", [] { heal(); util::notify("Healed"); })
-        .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars.", changed(&State::neverWanted))
+        .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars.", changed(&State::neverWanted)).remember("never_wanted")
         .link("Wanted Level", wantedM, "Clear it, set it from 0 to 6 stars, or lock it.")
         .val(wantedText)
         .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.")
@@ -558,21 +559,22 @@ int buildMenu() {
         });
     noclip::toggleRow(ui::get(id));
     ui::get(id)
-        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
+        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.").remember("stamina")
         .toggle("Unlimited Focus", &S.focus, "The Focus meter (the bar behind slow motion while you aim) never runs out: it's topped "
                 "up four times a second, so slow motion lasts as long as you aim. For whoever you control, while their Focus is on "
-                "(the story unlocks it).")
+                "(the story unlocks it).").remember("focus")
         .action("Refill Focus", "Fills the Focus meter now. Value: the meter as the game counts it (13 is full at Focus level 1; "
                 "off: this character's Focus is off).", [] {
             util::notify(refillFocus() ? "Focus refilled" : "No Focus to refill: this character's Focus is off");
         })
         .val(focusText)
-        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll))
+        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll)).remember("no_ragdoll")
         .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "How fast you walk, run and sprint on foot, up to 5x (2x is a fast sprint, 5x keeps up with traffic). You're pushed along the way you're moving while you're on the ground; a jump keeps your speed but never adds to it.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
+        .remember("run_speed")
         .toggle("Invisible", &S.invisible, "Hides your character.", changed(&State::invisible))
-        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore))
-        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore))
+        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore)).remember("police_ignore")
+        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore)).remember("everyone_ignore")
         .toggle("Freeze Player", &S.freeze, "Locks your character in place.", changed(&State::freeze));
     firstperson::rows(ui::get(id));
     ui::get(id)
@@ -588,6 +590,7 @@ int buildMenu() {
         .info("Wanted Level", "Your wanted level now.", wantedText)
         .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars. Wins over Lock Wanted Level.",
                 changed(&State::neverWanted))
+        .remember("never_wanted")
         .action("Clear Wanted Level", "Clears your current wanted level (and puts the usual 5-star cap back after 6 stars). During "
                 "a chase the police may still have the crime and come back at a lower level: Never Wanted ends it for good.", [] {
             sixCapOff();

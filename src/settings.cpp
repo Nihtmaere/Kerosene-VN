@@ -108,6 +108,7 @@ void save() {
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
     addons::writeSettings(ini);
+    if (!g_unloaded) ui::writeRemembered(ini);  // after Unload everything is off: keep the remembered values for next time
     ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
                      "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9/F11/F5; F6/F10/F9/F11/F5 under darner;\n"
@@ -146,6 +147,11 @@ int buildMenu() {
             util::notify("Language saved: %s. Reload Kerosene to apply it.", ui::settings.language.c_str());
         })
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
+        .toggle("Remember My Options", &ui::rememberToggles,
+                "On: the cheats you switch on (God Mode, Never Wanted, Unlimited Stamina and Focus, No Ragdoll, Run Speed, "
+                "Police / Everyone Ignore You, Infinite Ammo, No Reload, One-Hit Kills, vehicle Infinite Fuel, Auto Repair and "
+                "Indestructible, No Key Needed, No Random Police) are saved to settings.ini and switched back on the next time the "
+                "game starts. Off: every game starts with them off.", persist)
         .toggle("Experimental Options", &s.experimental,
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
@@ -168,6 +174,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
+            save();  // remembered options are off now too
             util::notify("All Kerosene effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
         })

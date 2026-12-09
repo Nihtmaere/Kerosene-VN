@@ -68,6 +68,7 @@ void uiMain() {
     bookmarks::load();
     locations::load();
     buildMenus();
+    ui::loadRemembered();  // rows marked .remember() get their saved values back (Kerosene-VN)
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();
