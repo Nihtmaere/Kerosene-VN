@@ -52,7 +52,6 @@ int g_topSpeed = 0;    // percent added (MODIFY_VEHICLE_TOP_SPEED)
 double g_nextSlow = 0;
 const float kPower[] = {1.0f, 1.5f, 2.0f, 3.0f, 5.0f, 10.0f, 25.0f, 50.0f};
 const char* const kPowerNames[] = {"x1 (stock)", "x1.5", "x2", "x3", "x5", "x10", "x25", "x50"};
-int g_rgb[6] = {255, 62, 165, 46, 230, 255};  // primary R G B, secondary R G B (kept for when a setter exists)
 
 bool shown(const models::Model& m) { return m.state >= 0 || g_showRejected; }
 
@@ -706,10 +705,12 @@ int buildSpawner() {
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
+    const int mods = vcustom::buildMenu();
     std::vector<std::string> powers(std::begin(kPowerNames), std::end(kPowerNames));
     ui::get(id)
         .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
+        .link("Vehicle Mods", mods, "Custom paint (any colour, live, from the game's own paints) and nitrous, unlimited too.")
         .action(i18n::tr("Next Preset"), i18n::tr("Puts the next of the game's presets for the car you're in: paint and trim on a plain car (a "
                 "Lowline has 4), department and livery on a police car (a police Lowline has 6). Add Current Vehicle to List "
                 "keeps the one you pick."), [] { cycleVersion(+1); })
@@ -811,23 +812,7 @@ int buildOptions() {
             if (!v.valid()) return;
             TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
             util::notify(game::deleteEntity(v) ? "Vehicle deleted" : "Couldn't delete the vehicle");
-        })
-        // ---- Paint and parts: N/A. They go through the mod shop's own script (item database), see the Apply Custom Paint text. ----
-        .integer("Primary Red", &g_rgb[0], 0, 255, 5, "%d", "Custom primary colour (red).").na()
-        .integer("Primary Green", &g_rgb[1], 0, 255, 5, "%d", "Custom primary colour (green).").na()
-        .integer("Primary Blue", &g_rgb[2], 0, 255, 5, "%d", "Custom primary colour (blue).").na()
-        .integer("Secondary Red", &g_rgb[3], 0, 255, 5, "%d", "Custom secondary colour (red).").na()
-        .integer("Secondary Green", &g_rgb[4], 0, 255, 5, "%d", "Custom secondary colour (green).").na()
-        .integer("Secondary Blue", &g_rgb[5], 0, 255, 5, "%d", "Custom secondary colour (blue).").na()
-        .action("Apply Custom Paint",
-                "Not possible yet: GTA VI 1.0.2.1 has no GTA V-style colour setter. Paint and parts are item-database items "
-                "that the mod shop's own script fits, and the game ignores the calls from a plugin outside the shop.",
-                {}).na()
-        .action("Upgrade Parts (Engine, Brakes, Gearbox)",
-                "Not possible yet: parts are fitted by the mod shop's own script, and the fit / remove calls do nothing "
-                "outside it (checked in 1.0.2.1). Engine Power and Top Speed Boost above are the performance options "
-                "that work.",
-                {}).na();
+        });
     return id;
 }
 
@@ -835,6 +820,7 @@ void tick(double now) {
     vtrackers::tick(now);
     vnokey::tick(now);
     vfuel::tick(now);
+    vcustom::tick(now);
     // A vehicle that sinks through the ground in its first second is put back where it was made, once.
     for (size_t i = 0; i < g_watch.size();) {
         Watch& w = g_watch[i];
