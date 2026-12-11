@@ -5,6 +5,19 @@ Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## Kerosene-VN (fork of 0.11.0-alpha, unreleased)
+
+- **Add BuckMe pays in for real, so the money can be spent.** realKarasu's pull request
+  [#98](https://github.com/ACDevkit/Kerosene/pull/98): the game's own transaction instead of writing the number, up to the
+  account's own limit (it grows with the story). Not merged upstream yet.
+- **Lock BuckMe and Set BuckMe are N/A** until they're tried in game: #98 tested only Add. Set writes the account down to $1 by hand
+  before it pays the rest in.
+- **jaxe is recognised** (a fork of larp, `jaxe.exe`): automatic keys F12 menu, Home clean recording, End Ghost Observer, Page Up
+  noclip, Page Down First Person; jaxe's own F5 to F11 can't be hotkeys.
+- The fork's Remember My Options is gone: 0.11.0's Remember Options covers it, and every other row. Old keep_* lines in
+  settings.ini are ignored, so switch your options on once more.
+- GitHub Actions builds Kerosene.asi, with its data folder, on every push to main or a vn-* branch (artifact Kerosene-asi).
+
 ## 0.11.0-alpha (2026-12-11)
 
 **Become anyone and keep the story, outfits that come back 1:1, any menu row on a key, Auto Drive, Super Jump, Heat,

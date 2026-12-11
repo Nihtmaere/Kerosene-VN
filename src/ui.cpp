@@ -685,6 +685,9 @@ const int kAutoNerr[] = {VK_F5, VK_F8, VK_HOME, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0
 // F10 (its menu), F3 (its performance panel), F5 (force on-foot), F6 (mouse capture), F7 (first person), F8 (vehicle
 // camera auto-center) and F12 (screenshots); F9 it leaves to PresentMon.
 const int kAutoMiniXS[] = {VK_F4, VK_F2, VK_HOME, VK_F11, VK_END, 0, 0, 0, 0, 0, 0};
+// jaxe (Kerosene-VN; git.gtahub.st/MrEikka/jaxe, 2026.12.10.2): a fork of larp with larp's F6 to F10, its other mod menu on F5
+// and its native mouse on F11. The menu is F12, as in the Kerosene jaxe itself ships and as its launcher says.
+const int kAutoJaxe[] = {VK_F12, VK_HOME, VK_END, VK_PRIOR, VK_NEXT, 0, 0, 0, 0, 0, 0};
 // Vodka (skuza's fork of larp) uses F5 (force on-foot), F6 (cursor lock), F7 (first person), F8 (vehicle camera
 // auto-center), F9 (performance HUD) and F10 (settings menu), plus [ and ] for aim sensitivity and Alt+Enter. Read in
 // Vodka's source, 2026-12-09 (crates/larp-hle/src/modules/gameinput.rs, gameinput/mnk.rs, settings/menu.rs).
@@ -698,7 +701,8 @@ const int kAutoVodka[] = {VK_F4, VK_F3, VK_F2, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0}
 static_assert(std::size(kHotkeyLabels) == size_t(Hotkey::Count) && std::size(kHotkeyIni) == size_t(Hotkey::Count) &&
                   std::size(kAutoVictory) == size_t(Hotkey::Count) && std::size(kAutoDarner) == size_t(Hotkey::Count) &&
                   std::size(kAutoLarp) == size_t(Hotkey::Count) && std::size(kAutoNerr) == size_t(Hotkey::Count) &&
-                  std::size(kAutoMiniXS) == size_t(Hotkey::Count) && std::size(kAutoVodka) == size_t(Hotkey::Count),
+                  std::size(kAutoMiniXS) == size_t(Hotkey::Count) && std::size(kAutoVodka) == size_t(Hotkey::Count) &&
+                  std::size(kAutoJaxe) == size_t(Hotkey::Count),
               "every hotkey table has one entry per ui::Hotkey");
 static_assert(size_t(Hotkey::Count) <= sizeof(Settings::keys) / sizeof(int), "Settings::keys holds every hotkey");
 // Where an automatic hotkey goes when its key is taken (by a key you picked for another hotkey): the first free one.
@@ -752,6 +756,15 @@ static bool underBandaid() {
     }();
     return detected;
 }
+// jaxe (Kerosene-VN): a fork of larp for AMD cards, bin\jaxe.exe in its own folder, its mods in mods\ beside bin.
+static bool underJaxe() {
+    static const bool detected = [] {
+        std::wstring folder, name;
+        programPath(folder, name);
+        return _wcsnicmp(name.c_str(), L"jaxe", 4) == 0;
+    }();
+    return detected;
+}
 // Nerr: larp.exe in Nerr-Windows-x64\runtime\bin, with "Nerr Launcher.exe" two folders up.
 static bool underNerr() {
     static const bool detected = [] {
@@ -777,6 +790,7 @@ Layer layer() {
         if (_wcsnicmp(name, L"darner", 6) == 0) return Layer::Darner;
         if (_wcsnicmp(name, L"minixs", 6) == 0) return Layer::Larp;
         if (_wcsnicmp(name, L"bandaid", 7) == 0) return Layer::Larp;
+        if (_wcsnicmp(name, L"jaxe", 4) == 0) return Layer::Larp;
         if (_wcsnicmp(name, L"larp", 4) == 0) {
             const DWORD a = GetFileAttributesW((folder + L"vodka-launcher.exe").c_str());
             return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY) ? Layer::Vodka : Layer::Larp;
@@ -789,7 +803,7 @@ bool underDarner() { return layer() == Layer::Darner; }
 const char* layerName() {
     switch (layer()) {
         case Layer::Darner: return "darner";
-        case Layer::Larp: return underMiniXS() ? "MiniXS (larp)" : underBandaid() ? "bandaid (larp)" : underNerr() ? "Nerr (larp)" : "larp (CNF)";
+        case Layer::Larp: return underMiniXS() ? "MiniXS (larp)" : underBandaid() ? "bandaid (larp)" : underJaxe() ? "jaxe (larp)" : underNerr() ? "Nerr (larp)" : "larp (CNF)";
         case Layer::Vodka: return "Vodka";
         default: return "VIctory";
     }
@@ -841,7 +855,11 @@ bool reservedKey(int vk, std::string* who) {
             {VK_F5, "MiniXS's force on-foot toggle"}, {VK_F6, "MiniXS's mouse capture"},
             {VK_F7, "MiniXS's first-person view"}, {VK_F8, "MiniXS's vehicle camera auto-center"},
             {VK_F10, "MiniXS's settings menu"}, {VK_F12, "MiniXS's screenshot"}, {0, nullptr}};
-        const Taken* t = underMiniXS() ? kMiniXS : underNerr() ? kNerr : kLarp;
+        static const Taken kJaxe[] = {
+            {VK_F5, "jaxe's other mod menu (VISE)"}, {VK_F6, "jaxe's mouse release"}, {VK_F7, "jaxe's first-person view"},
+            {VK_F8, "jaxe's vehicle camera auto-center"}, {VK_F9, "jaxe's performance panel"},
+            {VK_F10, "jaxe's settings menu"}, {VK_F11, "jaxe's native mouse"}, {0, nullptr}};
+        const Taken* t = underMiniXS() ? kMiniXS : underNerr() ? kNerr : underJaxe() ? kJaxe : kLarp;
         for (; t->vk; ++t)
             if (t->vk == vk) {
                 if (who) *who = t->who;
@@ -907,7 +925,7 @@ static bool pickedKey(int vk) { return vk && !keyName(vk).empty() && !reservedKe
 int autoHotkey(Hotkey h) {
     switch (layer()) {
         case Layer::Darner: return kAutoDarner[int(h)];
-        case Layer::Larp: return (underMiniXS() ? kAutoMiniXS : underNerr() ? kAutoNerr : kAutoLarp)[int(h)];
+        case Layer::Larp: return (underMiniXS() ? kAutoMiniXS : underNerr() ? kAutoNerr : underJaxe() ? kAutoJaxe : kAutoLarp)[int(h)];
         case Layer::Vodka: return kAutoVodka[int(h)];
         default: return kAutoVictory[int(h)];
     }

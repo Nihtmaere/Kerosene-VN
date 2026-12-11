@@ -1,0 +1,42 @@
+# Builds Kerosene.asi on GitHub's Windows machines (Visual Studio is already installed there).
+# Every push to main or a vn-* branch, every pull request, and the "Run workflow" button on the Actions tab start it.
+# The result is under the run's Artifacts: Kerosene-asi (Kerosene.asi, its Kerosene\ data folder and the licences).
+name: Build
+
+on:
+  push:
+    branches: [main, "vn-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Kerosene.asi
+        shell: cmd
+        # stdin from NUL so build.bat's "press a key" at the end can't wait for anyone
+        run: call build.bat < NUL
+
+      - name: Layer check
+        run: python tools/check_layers.py --strict
+
+      - name: Gather the files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out/licenses | Out-Null
+          Copy-Item build/Kerosene.asi out/
+          Copy-Item data out/Kerosene -Recurse  # the menu's own files: they go in mods\Kerosene, beside your settings.ini
+          Copy-Item LICENSE out/licenses/Kerosene-LICENSE.txt
+          Copy-Item release/THIRD-PARTY.txt out/licenses/THIRD-PARTY.txt
+          (Get-FileHash out/Kerosene.asi -Algorithm SHA256).Hash | Tee-Object out/Kerosene.asi.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kerosene-asi
+          path: out/
