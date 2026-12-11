@@ -337,7 +337,7 @@ std::vector<std::string> cashLabels() {
     for (int64_t a : kCashSteps) v.push_back(money(a));
     return v;
 }
-bool g_lockCash = false, g_lockBuck = false, g_refilling = false;
+bool g_lockCash = false, g_lockBuck = false, g_refilling = false, g_buckRefilling = false;
 int64_t g_lockedCash = -1, g_lockedBuck = -1;
 double g_nextMoneyLock = 0;
 int64_t walletNow() {  // your story character's wallet, -1 when it can't be read (or holds no cash item)
@@ -374,16 +374,14 @@ std::string buckText() {
 }
 void buckChange(bool absolute) {
     const int64_t amount = kBuckSteps[std::max(0, std::min(g_buckIdx, int(sizeof kBuckSteps / sizeof *kBuckSteps) - 1))];
-    int64_t before = 0, after = 0;
-    const wallet::Result r = absolute ? wallet::set(amount, &before, &after, wallet::Bucket::Bank)
-                                      : wallet::add(amount, &before, &after, wallet::Bucket::Bank);
-    if (r == wallet::Result::Ok) {
-        if (g_lockBuck) g_lockedBuck = std::max(g_lockedBuck, after);
+    jobs::post("Changing BuckMe", [amount, absolute] {  // a job: it waits for the game to book it
+        int64_t before = 0, after = 0;
+        const wallet::Result r = absolute ? wallet::setBank(amount, &before, &after) : wallet::creditBank(amount, &before, &after);
+        if (r != wallet::Result::Ok) return util::notify("BuckMe not changed: %s", wallet::text(r));
+        if (g_lockBuck) g_lockedBuck = after;
         util::notify("BuckMe %s -> %s. The game's bank screens show it once you open them", money(before).c_str(), money(after).c_str());
-        if (after < before + amount && !absolute) util::notify("BuckMe holds at most %s here", money(wallet::kBuckMeCap).c_str());
-    }
-    else if (r == wallet::Result::AtLimit) util::notify("BuckMe is already at %s", money(wallet::kBuckMeCap).c_str());
-    else util::notify("BuckMe not changed: %s", wallet::text(r));
+        if (after < (absolute ? amount : before + amount)) util::notify("That's all BuckMe holds for now: the game's limit for it grows with the story");
+    });
 }
 // Add Cash (0.10.1): the game pays the character you control (a job: it waits for the game to book it). It works from $0,
 // and for an NPC or model you play as that has a wallet of its own. Where that can't run, the wallet's own change.
@@ -446,11 +444,19 @@ void moneyLockTick(double now) {
                 g_refilling = false;
         }
     }
-    if (g_lockBuck && g_lockedBuck >= 0) {
+    if (g_lockBuck && g_lockedBuck >= 0 && !g_buckRefilling && !game::transformed()) {
         const int64_t b = buckNow();
         if (b >= 0 && b < g_lockedBuck) {
-            util::log("player: BuckMe %lld while locked: back to %lld", (long long)b, (long long)g_lockedBuck);
-            wallet::add(g_lockedBuck - b, nullptr, nullptr, wallet::Bucket::Bank);
+            g_buckRefilling = jobs::post("Refilling locked BuckMe", [] {
+                const int64_t b2 = buckNow();
+                if (g_lockBuck && b2 >= 0 && b2 < g_lockedBuck) {
+                    int64_t after = b2;
+                    const wallet::Result r = wallet::creditBank(g_lockedBuck - b2, nullptr, &after);
+                    util::log("player: BuckMe %lld while locked on %lld: now %lld (%s)", (long long)b2, (long long)g_lockedBuck, (long long)after, wallet::text(r));
+                    if (r == wallet::Result::Ok || r == wallet::Result::AccountFull) g_lockedBuck = after;  // no more than the account holds
+                }
+                g_buckRefilling = false;
+            });
         }
     }
 }
@@ -1005,24 +1011,22 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
             util::notify("Cash locked on %s", money(g_lockedCash).c_str());
         });
         if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
-        const char* buckTail = "Your bank balance is BuckMe plus any savings account; Add raises BuckMe. The row above shows the new balance at once; the "
-                               "game's bank screens catch up when you open them. At most $999,999,999. Works through the game's inventory code on game build 1.0.2.1 only.";
+        std::string buckWhy;
+        const bool buckOk = wallet::bankCreditSupported(&buckWhy);
         ui::get(cashM)
             .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. n/a while it can't be read.", buckText).exp()
             .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
-            .action("Add BuckMe", ok ? i18n::tr("Adds the BuckMe Amount to your BuckMe balance.") + " " + i18n::tr(buckTail) : util::fmt("Not available: %s.", i18n::tr(why).c_str()), [] { buckChange(false); });
-        if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
-        ui::get(cashM).toggle("Lock BuckMe", &g_lockBuck, "Keeps your BuckMe balance from going down: what you spend from it is put "
-                              "back within a couple of seconds (money you earn stays). Add BuckMe raises the amount it keeps.", [] {
-            if (!g_lockBuck) return;
-            g_lockedBuck = buckNow();
-            if (g_lockedBuck < 0) { g_lockBuck = false; return util::notify("BuckMe can't be locked now (it can't be read)"); }
-            util::notify("BuckMe locked on %s", money(g_lockedBuck).c_str());
-        });
-        if (ok) ui::get(cashM).exp(); else ui::get(cashM).na();
+            .action("Add BuckMe", buckOk ? i18n::tr("Pays the BuckMe Amount into your BuckMe account.") + " " +
+                                           i18n::tr("The game books it like a deposit, so you can spend it. The account has a limit, which grows with the story. "
+                                                    "The game's bank screens catch up when you open them. Works on game build 1.0.2.1 only.")
+                                         : util::fmt("Not available: %s.", i18n::tr(buckWhy).c_str()), [] { buckChange(false); });
+        if (buckOk) ui::get(cashM).exp(); else ui::get(cashM).na();
+        // Kerosene-VN: only Add BuckMe was tried in game with the real payment (#98). Set writes the account down to $1 by hand
+        // first (a write like the ones that made the game refuse every payment), and Lock would pay in again and again.
+        const char* buckOff = "Off in Kerosene-VN: it hasn't been tried in game since BuckMe is paid in for real. Use Add BuckMe.";
         ui::get(cashM)
-            .action("Set BuckMe", "Not available yet: setting the BuckMe balance doesn't work reliably, so it's switched off. Use Add BuckMe.", [] {})
-            .na();
+            .action("Lock BuckMe", buckOff, [] {}).na()
+            .action("Set BuckMe", buckOff, [] {}).na();
     }
     return id;
 }
