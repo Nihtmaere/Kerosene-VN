@@ -27,6 +27,15 @@ rem    /y          don't ask
 rem    /nopause    don't wait for a key at the end
 rem  Exit code: 0 updated or nothing to update, 1 something failed (it says what), 2 cancelled.
 rem =================================================================================================
+rem Octane: this updater fetches Kerosene's own releases, which would replace Octane. It stops here (the installer tests
+rem set KEROSENE_UPDATE_TEST to reach the rest).
+if not defined KEROSENE_UPDATE_TEST (
+  echo.
+  echo  Octane has no updater yet: this one would replace it with Kerosene. Nothing was changed.
+  echo.
+  pause
+  exit /b 2
+)
 setlocal EnableExtensions DisableDelayedExpansion
 set "VER={VERSION}"
 if "%VER:~0,1%"=="{" set "VER=dev"

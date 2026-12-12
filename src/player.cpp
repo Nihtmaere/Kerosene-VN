@@ -968,10 +968,10 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
         .val(heat::levelText);
     // ---- Heat page: the police records in memory (heat.cpp, 0.11.0, from Gamen0ut's #62) ----
     ui::get(heatM)
-        .info("Heat Level", "The red stars in the police records Kerosene found: \"-\" before the first heat option is used, "
+        .info("Heat Level", "The red stars in the police records Octane found: \"-\" before the first heat option is used, "
               "or when there's no heat; \"...\" while it looks for them.", heat::levelText)
         .action("Clear Heat", "Ends the police search that follows a chase (the red stars under the minimap) at once: the game "
-                "says \"Heat cleared\". The first time takes a few seconds: Kerosene looks for the police records in memory.",
+                "says \"Heat cleared\". The first time takes a few seconds: Octane looks for the police records in memory.",
                 [] { heat::clearHeat(); })
         .action("Clear Identification", "Makes the police forget what they know about you: the clothing, appearance and "
                 "vehicle icons go while the search goes on (the three switches below go off). The weapon icon isn't stored: "
@@ -1026,7 +1026,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
         if (buckOk) ui::get(cashM).exp(); else ui::get(cashM).na();
         // Kerosene-VN: only Add BuckMe was tried in game with the real payment (#98). Set writes the account down to $1 by hand
         // first (a write like the ones that made the game refuse every payment), and Lock would pay in again and again.
-        const char* buckOff = "Off in Kerosene-VN: it hasn't been tried in game since BuckMe is paid in for real. Use Add BuckMe.";
+        const char* buckOff = "Off in Octane: it hasn't been tried in game since BuckMe is paid in for real. Use Add BuckMe.";
         ui::get(cashM)
             .action("Lock BuckMe", buckOff, [] {}).na()
             .action("Set BuckMe", buckOff, [] {}).na();

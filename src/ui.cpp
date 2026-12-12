@@ -44,6 +44,7 @@ const Accent kAccents[] = {
     {"Sunset Drive", 0xFF8A3DFF, 0xFF3E7EFF},
     {"Miami Mint", 0x3CF5BEFF, 0x2EE6FFFF},
     {"Christmas (Limited)", 0xFF3B4EFF, 0x34D67AFF},  // holiday edition: red-green banner, snow, candy-cane title bar
+    {"Octane", 0x2F7BFFFF, 0x19F0FFFF},  // last: themes are saved by their number, so the others keep theirs
 };
 
 // Everything a theme file (Kerosene\themes\*.ini) can set. X(variable, default, key in the theme file).
@@ -79,9 +80,10 @@ constexpr float CapCentre = 0.74f;
 }  // namespace th
 }  // namespace
 
-const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)"};
-const int kAccentCount = 6;
+const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)", "Octane"};
+const int kAccentCount = 7;
 const int kChristmasAccent = 5;
+const int kOctaneAccent = 6;
 
 // ---- custom themes: Kerosene\themes\*.ini (see themes\README.txt) ----
 namespace {
@@ -158,6 +160,24 @@ bool fileTime(const std::wstring& p, FILETIME* t) {
     return true;
 }
 
+// The Octane theme's own colours: near-black blue panels under the logo's purple, blue and cyan.
+void octaneColors() {
+    th::BannerTop = 0x14123AFF;
+    th::BannerBottom = 0x0B0B14FF;
+    th::TitleBar = 0x080A14F5;
+    th::CrumbBar = 0x0E1226F0;
+    th::Panel = 0x0A0C17E0;
+    th::DescBg = 0x080A14F0;
+    th::FooterBg = 0x05070EF5;
+    th::Text = 0xE6ECFAFF;
+    th::TextDim = 0x9AA6C4FF;
+    th::TextMuted = 0x64708EFF;
+    th::On = 0x19F0FFFF;
+    th::Off = 0x7C86A0FF;
+    th::TrackOff = 0x232A40FF;
+    th::Sel = 0x7145FFFF;  // the selected row: the logo's purple
+}
+
 // Build th:: and the accents for settings.accent: a built-in theme, or a file in themes\.
 void applyTheme() {
     const int idx = settings.accent;
@@ -173,12 +193,14 @@ void applyTheme() {
         const Accent& a = kAccents[std::max(0, idx)];
         g_acc = a.primary;
         g_acc2 = a.secondary;
+        if (idx == kOctaneAccent) octaneColors();
         return;
     }
     if (idx - kAccentCount >= int(g_custom.size())) {  // the file went away
-        settings.accent = g_applied = 0;
-        g_acc = kAccents[0].primary;
-        g_acc2 = kAccents[0].secondary;
+        settings.accent = g_applied = kOctaneAccent;
+        g_acc = kAccents[kOctaneAccent].primary;
+        g_acc2 = kAccents[kOctaneAccent].secondary;
+        octaneColors();
         return;
     }
     const CustomTheme& ct = g_custom[size_t(idx - kAccentCount)];
@@ -195,6 +217,7 @@ void applyTheme() {
         if (!b.empty() && util::lower(kAccents[i].name).find(b) == 0) base = i;
     g_acc = kAccents[base].primary;
     g_acc2 = kAccents[base].secondary;
+    if (base == kOctaneAccent) octaneColors();
     if (base == kChristmasAccent) {
         g_look.snow = g_look.candy = true;
         th::BannerTop = 0x7A1426FF;
@@ -310,10 +333,10 @@ int reloadThemes() {
     }
     std::sort(found.begin(), found.end(), [](const CustomTheme& a, const CustomTheme& b) { return util::lower(a.name) < util::lower(b.name); });
     g_custom = found;
-    // Keep the selected custom theme selected (its index can move); a deleted one falls back to Vice Violet.
+    // Keep the selected custom theme selected (its index can move); a deleted one falls back to Octane.
     if (!keep.empty()) {
         const int i = themeByFile(keep);
-        settings.accent = i >= 0 ? i : 0;
+        settings.accent = i >= 0 ? i : kOctaneAccent;
     }
     settings.accent = std::max(0, std::min(settings.accent, themeCount() - 1));
     g_applied = -1;  // re-read the selected file (images stay cached by path: no new textures)
@@ -2311,28 +2334,20 @@ void drawMenu() {
         drawImage(logo, SnapX(x + (w - lw) * 0.5f), SnapY(y + (th::BannerH - lh) * 0.45f), lw, lh, g_alpha);
     } else {
         float cx = x + w * 0.5f, cy = y + th::BannerH * 0.46f;
-        text("KEROSENE", cx + PX(3), cy + PY(3), 0.044f, WithA(acc2, 0xB0), 1);
-        text("KEROSENE", cx, cy, 0.044f, acc, 1);
+        text("OCTANE", cx + PX(3), cy + PY(3), 0.044f, WithA(acc2, 0xB0), 1);
+        text("OCTANE", cx, cy, 0.044f, acc, 1);
     }
     if (g_look.version) {   // green when the update check says it's the latest (or newer), red when an update is out (updates.cpp)
         const uint32_t verCol = settings.versionState == 1 ? 0x5BE38AFF : settings.versionState == 2 ? 0xFF5468FF : WithA(th::TextDim, 0xC0);
-        if (settings.versionState) text("v" KEROSENE_VERSION_STRING, x + w - PX(12) + PX(1), y + th::BannerH - PY(17) + PY(1),
+        if (settings.versionState) text("v" OCTANE_VERSION, x + w - PX(12) + PX(1), y + th::BannerH - PY(17) + PY(1),
                                         th::TextFooter - 0.001f, 0x00000090, 2);  // a shadow, so the colour reads on any banner
-        text("v" KEROSENE_VERSION_STRING, x + w - PX(12), y + th::BannerH - PY(17), th::TextFooter - 0.001f, verCol, 2);
+        text("v" OCTANE_VERSION, x + w - PX(12), y + th::BannerH - PY(17), th::TextFooter - 0.001f, verCol, 2);
     }
-    // kerosene.gg, bottom left opposite the version, on every theme: "kerosene" in soft white, ".gg" in the
-    // accent, under a soft accent glow. Two-tone without measuring text: the whole name is drawn in the accent,
-    // then "kerosene" over it from the same left edge, which covers the same glyphs exactly. The glow is still
-    // (a pulsing one changed the draw list every frame, so the overlay repainted all the time) and four copies.
+    // Where Octane comes from, bottom left opposite the version, on every theme (show_site=0 in a theme file hides it).
     if (g_look.site) {
-        const char* site = "kerosene.gg";
         const float sx = SnapX(x + PX(12)), sy = SnapY(y + th::BannerH - PY(17)), sz = th::TextFooter - 0.001f;
-        const uint32_t glow = WithA(acc, 0x4A), ggCol = WithA(LerpColor(acc, 0xFFFFFFFF, 0.35f), 0xFF);
-        static const int kOff[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-        text(site, sx + PX(1), sy + PY(1), sz, 0x000000B0, 0);  // a dark shadow, so it reads on any banner
-        for (const auto& o : kOff) text(site, sx + PX(float(o[0])), sy + PY(float(o[1])), sz, glow, 0);
-        text(site, sx, sy, sz, ggCol, 0);
-        text("kerosene", sx, sy, sz, 0xFFFFFFFF, 0);
+        text("Based on Kerosene", sx + PX(1), sy + PY(1), sz, 0x00000090, 0);  // a shadow, so it reads on any banner
+        text("Based on Kerosene", sx, sy, sz, WithA(th::TextDim, 0xC0), 0);
     }
     if (holiday) xmas::lights(x, y, w, th::BannerH, xt);
     if (fancySnow) xmas::snowfall(x, y, w, th::BannerH, xt, true);

@@ -44,7 +44,7 @@ rm -rf run_keybinds && mkdir -p run_keybinds/mods/Kerosene && cp -r ../../data/*
 KEROSENE_SIM_ROOT="$PWD/run_keybinds/" KEROSENE_SIM_KEYBINDS=1 ./sim
 KEROSENE_SIM_ROOT="$PWD/run_keybinds/" KEROSENE_SIM_KEYBINDS=2 ./sim
 # The update check (0.11.0): what the servers answer, and what the menu does with it.
-for m in newer:v99.0.0-alpha same:v0.11.0-alpha older:v0.10.2-alpha none: junk:latest off:v99.0.0-alpha; do
+for m in newer:v99.0.0-alpha same:v1.0.0 older:v0.9.0 none: junk:latest off:v99.0.0-alpha; do
   rm -rf run_update && mkdir -p run_update/mods/Kerosene && cp -r ../../data/* run_update/mods/Kerosene/
   KEROSENE_SIM_ROOT="$PWD/run_update/" KEROSENE_SIM_UPDATE="${m%%:*}" KEROSENE_SIM_LATEST="${m#*:}" ./sim
 done

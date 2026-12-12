@@ -88,7 +88,7 @@ static void rebindReload(int vk) {
     const ui::Hotkey h = ui::Hotkey::ReloadPlugins;
     const int now = ui::vhKey(1);
     if (!ui::vhKeysChangeable()) {
-        util::notify("This ViceHook.dll keeps Insert for Reload Plugins: install Kerosene 0.11.0's ViceHook.dll (update.bat)");
+        util::notify("This ViceHook.dll keeps Insert for Reload Plugins: install Kerosene 0.11.0's ViceHook.dll");
         return ui::refresh();
     }
     if (vk == ui::kCaptureClear) vk = 0;  // Esc: no key
@@ -258,8 +258,8 @@ void load() {
     ui::reloadThemes();
     s.accent = std::max(0, std::min(ui::themeCount() - 1, ini.geti("accent", s.accent)));
     if (int t = ui::themeByFile(ini.get("theme_file")); t >= 0) s.accent = t;  // custom themes are kept by file name
-    // The 2026 holiday edition starts in the Christmas theme once; a theme picked after that is kept.
-    if (!ini.geti("holiday_2026", 0)) s.accent = ui::kChristmasAccent;
+    // Octane starts in its own colours once, whatever Kerosene was set to; a theme picked after that is kept.
+    if (!ini.geti("octane_theme", 0)) s.accent = ui::kOctaneAccent;
     s.showLogo = ini.geti("show_logo", s.showLogo) != 0;
     s.snow = ini.geti("snow", s.snow) != 0;
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
@@ -279,7 +279,7 @@ void load() {
         }
         s.keys[i] = (v.empty() || v == "auto") ? 0 : ui::keyFromName(v);
         if (!s.keys[i] && !v.empty() && v != "auto")
-            util::log("settings: %s = %s is not a key Kerosene can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
+            util::log("settings: %s = %s is not a key Octane can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
                       ui::keyName(ui::autoHotkey(h)).c_str());
     }
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {  // pad combos (0.11.0): two buttons, RB+Left; none / auto: 0
@@ -288,7 +288,7 @@ void load() {
         s.pads[i] = (v.empty() || v == "none" || v == "auto") ? 0 : ui::padComboFromName(v);
         if (s.pads[i] && ui::reservedPad(s.pads[i], nullptr)) s.pads[i] = 0;
         if (!s.pads[i] && !v.empty() && v != "none" && v != "auto")
-            util::log("settings: %s = %s is not two pad buttons Kerosene knows; none", padIniKey(h).c_str(), v.c_str());
+            util::log("settings: %s = %s is not two pad buttons Octane knows; none", padIniKey(h).c_str(), v.c_str());
     }
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)  // two hotkeys on one combo (an edited file): the later one gives way
         for (int j = 0; j < i; ++j)
@@ -322,7 +322,7 @@ void save() {
     ini.setf("menu_width", s.width);
     ini.seti("accent", s.accent);
     ini.set("theme_file", ui::themeFile(s.accent));
-    ini.seti("holiday_2026", 1);
+    ini.seti("octane_theme", 1);
     ini.seti("show_logo", s.showLogo);
     ini.seti("snow", s.snow);
     ini.seti("show_hints", s.showHints);
@@ -340,7 +340,7 @@ void save() {
     }
     addons::writeSettings(ini);
     remember::write(ini);
-    ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
+    ini.save(path(), "# Octane settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key, waypoint_key, undo_teleport_key,\n"
                      "# auto_drive_key, vehicle_jump_key, restore_character_key): F1-F12, B-Z (not W/A/S/D), 0-9, Home, End,\n"
                      "# Page Up, Page Down, Delete, Insert (once ViceHook's plugin reload has another key), Num 9, Num *, Num /,\n"
@@ -352,7 +352,7 @@ void save() {
                      "# Pad combos (menu_pad, clean_pad, ...: two buttons held together): two of A B X Y LB RB LT RT LS RS\n"
                      "# View Menu Up Down Left Right, as RB+Left; none (menu_pad: auto, RB+Left). Not RB+Right (ViceMenu's).\n"
                      "# Reload Plugins: its key is ViceHook's own (ViceHook.ini beside ViceHook.dll: [keys] reload_key=Insert, or\n"
-                     "# none); reload_plugins_pad is Kerosene's.\n"
+                     "# none); reload_plugins_pad is Octane's.\n"
                      "# Key Bindings: keybind.N=<[Ctrl+][Alt+][Shift+]key, or none>|<pad combo, or none>|<when: 0 always, 1 on\n"
                      "# foot, 2 in a vehicle>|<keep from game: 0/1>|<page>|<row> (the page and row by their English names).\n");
 }
@@ -388,7 +388,7 @@ int buildMenu() {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, i18n::plural(n));
         })
-        .toggle("Show Logo Banner", &s.showLogo, "The Kerosene banner (Kerosene\\banner.png) in the header, or the drawn wordmark.", persist)
+        .toggle("Show Logo Banner", &s.showLogo, "The Octane banner (Kerosene\\banner.png) in the header, or the drawn wordmark.", persist)
         .toggle("Snow", &s.snow, "The banner's snow, twinkling lights and stars on the Christmas "
                                  "theme (falling snow on custom themes with snow=1). Off: nothing moves (the lights "
                                  "stay lit), so the menu is completely still while you aren't moving through it.", persist)
@@ -408,15 +408,15 @@ int buildMenu() {
             util::notify("Menu UI reset");
         });
     ui::get(advancedM)
-        .toggle("Check for Updates", &updates::enabled(), "A few seconds after the game starts, Kerosene asks git.kerosene.gg "
-                "(or GitHub) for the latest release: up to date, the version in the banner turns green; an update is out, it "
+        .toggle("Check for Updates", &updates::enabled(), "A few seconds after the game starts, Octane asks GitHub "
+                "for the latest release: up to date, the version in the banner turns green; an update is out, it "
                 "turns red and a notification says which. Only the release's version number is read; nothing is downloaded "
                 "or sent.", [] {
             save();
             if (updates::enabled()) updates::checkNow();
         })
         .markNew("0.11.0")
-        .action("Latest Release", "The latest release, as git.kerosene.gg or GitHub said at this start. Press to check "
+        .action("Latest Release", "The latest release, as GitHub said at this start. Press to check "
                 "again.", [] {
             if (!updates::enabled()) return util::notify("Check for Updates is off");
             updates::checkNow();
@@ -432,7 +432,7 @@ int buildMenu() {
             util::notify("Data files reloaded");
             addons::event(KEROSENE_EVENT_DATA_RELOADED);
         })
-        .action("Unload Kerosene", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
+        .action("Unload Octane", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
             freecam::ghost(false);
             freecam::setActive(false);
             noclip::off();
@@ -446,14 +446,14 @@ int buildMenu() {
             addons::shutdown();
             ui::close();
             g_unloaded = true;
-            util::notify("Kerosene unloaded");
+            util::notify("Octane unloaded");
         });
     ui::get(id)
         .link("Appearance", appearanceM, "Position, size, colours and themes, the banner, snow, key hints, the heading font.")
         .list("Language", &g_languageChoice, i18n::languages(), "Saved to settings.ini; reload the plugin for the new language to take effect.", [] {
             ui::settings.language = i18n::languageCode(g_languageChoice);
             save();
-            util::notify("Language saved: %s. Reload Kerosene to apply it.", ui::settings.language.c_str());
+            util::notify("Language saved: %s. Reload Octane to apply it.", ui::settings.language.c_str());
         })
         .link("Hotkeys", keysM, "The keys and pad combos for the menu, clean recording, Ghost Observer, Noclip, First Person, "
               "the teleports, Auto Drive, Vehicle Jump and ViceHook's Reload Plugins. Press one, then the new key or two pad "
@@ -478,7 +478,7 @@ int buildMenu() {
         .val([] { const int n = ui::unseenNewCount(); return n ? util::fmt("%d", n) : std::string(); })
         .toggle("Experimental Options", &s.experimental,
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
-        .action("Turn Everything Off", "Switch off every Kerosene effect: player, world, visuals, NPC, freecam, noclip.", [] {
+        .action("Turn Everything Off", "Switch off every Octane effect: player, world, visuals, NPC, freecam, noclip.", [] {
             freecam::ghost(false);
             freecam::setActive(false);
             noclip::off();
@@ -489,10 +489,10 @@ int buildMenu() {
             npc::reset();
             vautodrive::reset();
             remember::changed();  // remembered options are off now too
-            util::notify("All Kerosene effects off");
+            util::notify("All Octane effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
         })
-        .link("Advanced", advancedM, "Addon settings, diagnostics, reloading the data files, unloading Kerosene.")
+        .link("Advanced", advancedM, "Addon settings, diagnostics, reloading the data files, unloading Octane.")
         .link("About", about, "Version, credits and licences.");
 
     // Hotkeys: press a row, then the new key (Esc: no key; Backspace cancels). Two hotkeys can't share a key.
@@ -549,8 +549,8 @@ int buildMenu() {
     };
 
     ui::get(diag).rebuild = [](ui::Menu& m) {
-        m.info("Kerosene", "Plugin version.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
-            .info("Game Build", "Kerosene was built and checked against " KEROSENE_GAME_BUILD_STR ".", [] {
+        m.info("Octane", "Plugin version.", [] { return std::string("v" OCTANE_VERSION); })
+            .info("Game Build", "Octane was built and checked against " KEROSENE_GAME_BUILD_STR ".", [] {
                 uint32_t v = getGameVersion();
                 return v == KEROSENE_GAME_BUILD ? std::string(KEROSENE_GAME_BUILD_STR " (OK)") : util::fmt("%u (untested)", v);
             })
@@ -558,7 +558,7 @@ int buildMenu() {
                 uint32_t v = getHookVersion();
                 return util::fmt("%u.%u.%u", (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF);
             })
-            .info("One Copy Check", "Only one copy of Kerosene runs a game: any other copy in the mods folder waits (or, if it's older "
+            .info("One Copy Check", "Only one copy of Octane runs a game: any other copy in the mods folder waits (or, if it's older "
                   "than 0.9.1, is stopped and named in a notification), so nothing happens twice.", [] { return instance::status(); })
             .info("Vehicle Models", "Accepted by the game / checked / listed.", [] {
                 return util::fmt("%d / %d / %zu", models::accepted(models::VEHICLES), models::checked(models::VEHICLES), models::list(models::VEHICLES).size());
@@ -582,7 +582,9 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Kerosene", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
+        .info("Octane", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" OCTANE_VERSION); })
+        .info("Based on Kerosene", "Octane is a modified version of Kerosene by ACDevkit and the Kerosene contributors (MIT), "
+              "github.com/ACDevkit/Kerosene. Everyone credited below worked on Kerosene.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
@@ -637,7 +639,7 @@ int buildMenu() {
         .info("Reload Plugins Key", "ViceHook's plugin reload on a key of your choice, or none (OptiScaler's overlay is on Insert "
               "too): asked for by a user in the Fluxer community.")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
-        .info("Offline Only", "Story mode only. Kerosene never touches online play.");
+        .info("Offline Only", "Story mode only. Octane never touches online play.");
     return id;
 }
 

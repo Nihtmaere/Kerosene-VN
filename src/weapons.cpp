@@ -454,7 +454,7 @@ void loadSaved() {
     }
 }
 void saveSaved() {
-    std::string out = "# Kerosene loadouts: name|weapon hashes (hex), any order. Edit freely while the game is closed.\n";
+    std::string out = "# Octane loadouts: name|weapon hashes (hex), any order. Edit freely while the game is closed.\n";
     for (const Loadout& lo : g_saved) {
         out += lo.name + "|";
         for (size_t i = 0; i < lo.weapons.size(); ++i) out += util::fmt("%s%08X", i ? "," : "", lo.weapons[i]);

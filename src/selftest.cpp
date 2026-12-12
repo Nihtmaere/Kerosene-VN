@@ -24,7 +24,7 @@ uint64_t pickPedModel() {
 void run() {
     g_pass = g_fail = 0;
     Ped me = game::me();
-    util::log("selftest: start (v%s)", KEROSENE_VERSION_STRING);
+    util::log("selftest: start (v%s)", OCTANE_VERSION);
 
     // ---- vehicle ----
     uint64_t vkey = util::modelKey("banshee");
@@ -164,7 +164,7 @@ void run() {
     if (okB) check("delete ped B", game::deleteEntity(b));
 
     util::log("selftest: done, %d passed, %d failed", g_pass, g_fail);
-    util::notify("Kerosene self test: %d passed, %d failed (ViceHook.log)", g_pass, g_fail);
+    util::notify("Octane self test: %d passed, %d failed (ViceHook.log)", g_pass, g_fail);
     MoveFileExW((util::dataDir() + L"selftest.run").c_str(), (util::dataDir() + L"selftest.done").c_str(), MOVEFILE_REPLACE_EXISTING);
 }
 }  // namespace

@@ -28,7 +28,7 @@ void log(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
-    logLine((std::string("[Kerosene] ") + buf).c_str());
+    logLine((std::string("[Octane] ") + buf).c_str());
 }
 
 void notify(const char* f, ...) {
@@ -38,7 +38,7 @@ void notify(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
     va_end(ap);
-    logLine((std::string("[Kerosene] ") + buf).c_str());
+    logLine((std::string("[Octane] ") + buf).c_str());
     if (!ui::settings.cleanMode) showNotification(buf);
 }
 
@@ -413,7 +413,7 @@ bool util::padState(Pad* out) {
     }
     if (hid.buttons && !saidHid) {
         saidHid = true;
-        log("pads: menu buttons come from Kerosene's own HID reader (%s pad)", hidFamily == 2 ? "Switch Pro" : "PlayStation");
+        log("pads: menu buttons come from Octane's own HID reader (%s pad)", hidFamily == 2 ? "Switch Pro" : "PlayStation");
     }
     if (any) pads::padSeen();
     return any;

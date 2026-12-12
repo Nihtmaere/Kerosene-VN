@@ -1,5 +1,5 @@
-KEROSENE CUSTOM THEMES
-======================
+OCTANE CUSTOM THEMES
+====================
 
 Put a theme file (anything.ini) in this folder, open the menu, and pick it in
 Settings > Appearance > Accent Color, under the built-in themes. That's it.
@@ -12,7 +12,8 @@ Settings > Appearance > Accent Color, under the built-in themes. That's it.
 GENERAL
   name = My Theme             name shown in the menu (default: the file name)
   base = Neon Pink            built-in theme to start from: Vice Violet, Neon Pink, Ocean Cyan,
-                              Sunset Drive, Miami Mint, Christmas (brings snow, candy cane)
+                              Sunset Drive, Miami Mint, Christmas (brings snow, candy cane),
+                              Octane (brings its own panel colours)
   accent  = #FF3EA5           main accent (selection, sliders, gradients)
   accent2 = #2EE6FF           second accent (gradients, side bars)
 
@@ -45,7 +46,7 @@ SIZES  (fractions of the screen, like the defaults below)
   glow_size = 0               glow size in pixels
 
 IMAGES  (PNG)
-  logo_image                  replaces the Kerosene logo in the banner (logo_scale = 1.0 sizes it)
+  logo_image                  replaces the Octane logo in the banner (logo_scale = 1.0 sizes it)
   banner_image                stretched over the banner      (banner_image_opacity = 0-1)
   background_image            stretched behind the rows      (background_image_opacity = 0-1)
   selection_image             replaces the selected-row highlight (selection_image_opacity = 0-1)
@@ -57,7 +58,7 @@ ON / OFF  (1 or 0)
                               the built-in Christmas theme also has its lights, holly and icicles (Kerosene\xmas)
   row_stripes = 1             every-other-row shading
   banner_lines = 1            the accent lines across the bottom of the banner
-  show_site = 1               "kerosene.gg" in the banner
+  show_site = 1               "Based on Kerosene" in the banner
   show_version = 1            version in the banner
   page_title_images = 1       the stylised page-title images (0: plain text titles)
   selection_bar = 1           the accent bar on the left of the selected row

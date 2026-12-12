@@ -153,7 +153,7 @@ static void saveOriginal() {
     std::string became;
     for (uint64_t m : g_becameModels) became += (became.empty() ? "" : ",") + util::fmt("%016llX", (unsigned long long)m);
     ini.set("became_models", became);
-    ini.save(util::dataDir() + L"state.ini", "# Kerosene runtime state (used to get you back to your story character after a hot reload or a restart)\n");
+    ini.save(util::dataDir() + L"state.ini", "# Octane runtime state (used to get you back to your story character after a hot reload or a restart)\n");
 }
 // The persistent-character hash of a ped (0: none, not a story character).
 static uint32_t charOf(const Ped& p) {
@@ -706,7 +706,7 @@ bool switchLead(bool toJason, std::string* why) {
     util::log("lead switch: now %s (character 0x%08X)%s", name.c_str(), uint32_t(PLAYER::VI_GET_PLAYER_CHARACTER_HASH(0)),
               brought ? ", brought into the world for it" : "");
     if (brought)
-        util::notify(i18n::tr("%s wasn't out in the world, so Kerosene brought them in for the swap. If this part of the story "
+        util::notify(i18n::tr("%s wasn't out in the world, so Octane brought them in for the swap. If this part of the story "
                               "is the other one's, swap back before starting a mission or saving").c_str(), name.c_str());
     return true;
 }

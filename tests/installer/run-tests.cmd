@@ -13,6 +13,7 @@ set "HERE=%~dp0"
 set "INSTALLER=%HERE%..\..\release\install.bat"
 if not "%~1"=="" set "INSTALLER=%~f1"
 if not exist "%INSTALLER%" (echo install.bat not found: "%INSTALLER%" & exit /b 1)
+set "KEROSENE_UPDATE_TEST=1"
 rem update.bat: the one beside install.bat.
 for %%I in ("%INSTALLER%") do set "UPDATER=%%~dpIupdate.bat"
 if not exist "%UPDATER%" (echo update.bat not found: "%UPDATER%" & exit /b 1)

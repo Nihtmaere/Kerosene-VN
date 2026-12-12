@@ -1,12 +1,17 @@
-# Kerosene changelog
+# Octane changelog
 
-Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.
+Octane is based on Kerosene by ACDevkit: the entries from 0.11.0-alpha down are Kerosene's own. Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
-## Kerosene-VN (fork of 0.11.0-alpha, unreleased)
+## Octane 1.0.0 (based on Kerosene 0.11.0-alpha, unreleased)
 
+- **A name and look of its own: Octane.** New logo and a purple, blue and cyan theme (Settings > Appearance > Accent Color; picked
+  once, at the first start). "Based on Kerosene" shows in the banner, and About credits ACDevkit and everyone else as before.
+- **The update check asks for Octane's releases**, never Kerosene's, and update.bat no longer runs: both would have replaced
+  Octane with Kerosene.
+- **Files keep Kerosene's names** (`Kerosene.asi`, the `Kerosene` folder), so launchers, addons and saved settings keep working.
 - **Add BuckMe pays in for real, so the money can be spent.** realKarasu's pull request
   [#98](https://github.com/ACDevkit/Kerosene/pull/98): the game's own transaction instead of writing the number, up to the
   account's own limit (it grows with the story). Not merged upstream yet.
@@ -18,7 +23,7 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
   challenges, races and the story, unlocked in the shops through the game's own unlock routine, the way a save's load does it.
   Challenges aren't completed, and story unlocks and the paid editions' items (the Ultimate Edition's shops, the
   pre-order pack) are left alone. Rewritten after a first version changed nothing in the shops;
-  not yet tried in game since.
+  tried in game (under jaxe).
 - **Fixed: the game froze twice a second, or ran at 2 fps, after Wear Their Look**, in every later session too, even with the look
   off. Reading what Jason or Lucia wear asked Windows about the game's memory in a way that takes about 3 ms each time.
 - **Remember My Options is back, in place of 0.11.0's Remember Options** (Settings, on by default), which lost options or brought
@@ -26,9 +31,9 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
   ready, without the 5 s wait and without running their change code. The fork's earlier list, plus Fast Health Regeneration,
   Super Jump with its height and direction, Unlimited Nitrous, the Unlocks, 3D Selection Marker, Show Rejected Models, Spawn
   Inside, Despawn Previous, the cash amounts, and the Criminal Profile and Relationship locks (these go on 5 s after you're in
-  the story). Anything else starts as usual. Earlier `keep_*` lines work again; 0.11.0's `remember.*` lines are removed. Not yet
-  tried in game.
-- GitHub Actions builds Kerosene.asi, with its data folder, on every push to main or a vn-* branch (artifact Kerosene-asi).
+  the story). Anything else starts as usual. Earlier `keep_*` lines work again; 0.11.0's `remember.*` lines are removed. Tried in
+  game (under jaxe).
+- GitHub Actions builds Kerosene.asi, with its data folder, on every push to main or a vn-* branch (artifact Octane).
 
 ## 0.11.0-alpha (2026-12-11)
 

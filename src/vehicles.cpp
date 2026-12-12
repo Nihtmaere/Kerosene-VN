@@ -797,7 +797,7 @@ int buildSpawner() {
                     "Modifications > Remove Tracker does it for the car you're in."))
             .saveAs("No Trackers")
             .toggle("No Key Needed", &vnokey::enabled(), "Every vehicle you spawn starts without the Key Cloner, at any point "
-                    "in the story: no \"Clone Key\", the engine starts. Kerosene unlocks it and clears its immobilizer as it "
+                    "in the story: no \"Clone Key\", the engine starts. Octane unlocks it and clears its immobilizer as it "
                     "appears (and again 1 s and 4 s later). Vehicle > Fuel & Keys > Unlock (No Key) does it for the car you're in.")
             .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
                      "Spawning one more deletes the oldest (never the one you're in).")
@@ -882,7 +882,7 @@ int buildOptions() {
         // 0.11.0, from Gamen0ut's #70: the siren parts every police preset shares, put on with the game's add routine.
         .action("Police Siren", "Gives the vehicle you're in a police siren, lights and sound: the horn turns it on and off, "
                 "as in a police car. Works on cars and motorbikes, and its look doesn't change. It stays on that vehicle. The "
-                "first time in a session Kerosene looks for the game's siren parts (up to a few seconds). Game build 1.0.2.1 "
+                "first time in a session Octane looks for the game's siren parts (up to a few seconds). Game build 1.0.2.1 "
                 "only.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) siren::add(v);

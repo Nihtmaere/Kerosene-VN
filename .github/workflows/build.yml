@@ -1,6 +1,7 @@
-# Builds Kerosene.asi on GitHub's Windows machines (Visual Studio is already installed there).
+# Builds Octane (Kerosene.asi) on GitHub's Windows machines (Visual Studio is already installed there).
 # Every push to main or a vn-* branch, every pull request, and the "Run workflow" button on the Actions tab start it.
-# The result is under the run's Artifacts: Kerosene-asi (Kerosene.asi, its Kerosene\ data folder and the licences).
+# The result is under the run's Artifacts: Octane (Kerosene.asi, its Kerosene\ data folder and the licences).
+# The files keep Kerosene's names on purpose: launchers (jaxe), saved settings and addons look for them.
 name: Build
 
 on:
@@ -38,5 +39,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kerosene-asi
+          name: Octane
           path: out/

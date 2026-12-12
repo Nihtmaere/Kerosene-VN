@@ -144,7 +144,7 @@ extern int simDresses, simAsks, simDressCalls;
 extern std::function<void(const Ped&, int)> simDress;
 }
 namespace npc { void select(const Ped& p); }
-namespace ui { extern const int kChristmasAccent; int themeCount(); }  // ui.cpp (the holiday theme)
+namespace ui { extern const int kChristmasAccent, kOctaneAccent; int themeCount(); }  // ui.cpp (the holiday theme)
 namespace simcat {  // the wardrobe catalog, to pick real pieces by category
 struct CatCategory { const char* name; int group; const char* male; const char* female; };
 struct CatItem { uint32_t id; uint16_t cat; uint16_t name, variant; uint8_t gender, flags; uint16_t parts; };
@@ -1304,7 +1304,7 @@ static int driveRun() {
       while (f && fgets(line, sizeof line, f)) { if (first.empty()) first = line; all += line; } if (f) fclose(f);
       CHECK(all.find("waypoint_key=J") != std::string::npos && all.find("auto_drive_key=K") != std::string::npos && all.find("undo_teleport_key=auto") != std::string::npos,
             "settings.ini: waypoint_key=J, auto_drive_key=K, undo_teleport_key=auto");
-      CHECK(first.rfind("# Kerosene settings", 0) == 0 && all.find("# Hotkeys (menu_key") != std::string::npos, "settings.ini keeps its header and the hotkey help"); }
+      CHECK(first.rfind("# Octane settings", 0) == 0 && all.find("# Hotkeys (menu_key") != std::string::npos, "settings.ini keeps its header and the hotkey help"); }
     // J teleports to the waypoint (on foot).
     g_simSeat = false; g_playerVeh = 0; frames(5);
     n0 = g_notes.size(); tap('J'); frames(240);
@@ -1511,7 +1511,7 @@ static uint32_t versionColour() {  // the colour the banner's version is drawn i
     uint32_t col = 0; std::istringstream in(all); std::string l;
     while (std::getline(in, l)) {
         float x, y, sz; unsigned c; int al; char txt[256] = {0};
-        if (sscanf(l.c_str(), "T %f %f %f %x %d %255[^\n]", &x, &y, &sz, &c, &al, txt) == 6 && std::string(txt) == "v" KEROSENE_VERSION_STRING) col = c;
+        if (sscanf(l.c_str(), "T %f %f %f %x %d %255[^\n]", &x, &y, &sz, &c, &al, txt) == 6 && std::string(txt) == "v" OCTANE_VERSION) col = c;
     }
     return col;
 }
@@ -1530,10 +1530,10 @@ static int updateRun(const std::string& mode) {
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
     tap(VK_F7); frames(10);
     const size_t n0 = g_notes.size();
-    CHECK(versionColour() == 0x9F98B3C0 || (versionColour() & 0xFF) == 0xC0, "before the check: the version in its usual colour (%08X)", versionColour());
+    CHECK((versionColour() & 0xFF) == 0xC0, "before the check: the version in its usual colour (%08X)", versionColour());
     frames(60 * 8);  // the check starts 6 s in
     const uint32_t col = versionColour();
-    bool told = false; for (size_t i = n0; i < g_notes.size(); ++i) told = told || g_notes[i].find("is out (you have v" KEROSENE_VERSION_STRING ")") != std::string::npos;
+    bool told = false; for (size_t i = n0; i < g_notes.size(); ++i) told = told || g_notes[i].find("is out (you have v" OCTANE_VERSION ")") != std::string::npos;
     if (mode == "newer") {
         CHECK(col == 0xFF5468FF, "an update is out: the version turns red (%08X)", col);
         CHECK(told, "and a notification says which: %s", g_notes.empty() ? "-" : g_notes.back().c_str());
@@ -2137,6 +2137,10 @@ int main() {
     CHECK(d > 50 && d < 900, "draw calls per frame with the menu open: %d", d);
 
     printf("== the holiday banner: pictures, at most 20 changes a second, still with Snow off (0.11.0)\n");
+    {   // Octane starts in its own theme: Christmas is one step left of it
+        CHECK(open("Settings") && open("Appearance") && selectRow("Accent Color"), "Settings > Appearance > Accent Color");
+        tap(VK_LEFT); frames(3); tap(VK_BACK); frames(2); tap(VK_BACK); frames(3);
+    }
     {   // How often the draw list changes in 2 s with the menu open and resting: each change is a repaint of the overlay.
         auto changes = [](double secs) {
             std::string last;
@@ -3299,10 +3303,10 @@ int main() {
     tap(VK_F7); frames(5);
     CHECK(open("Settings") && open("Appearance"), "opened Settings > Appearance");
     CHECK(selectRow("Accent Color"), "found Accent Color"); tap(VK_RIGHT); frames(2);
-    // The 2026 holiday edition starts in the Christmas theme, so one step right is the theme after it.
+    // Octane's own theme, then one step left for the holiday banner above: one step right is Octane again.
     FILE* sf = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); int acc = -1;
     if (sf) { while (fgets(buf, sizeof buf, sf)) if (strncmp(buf, "accent=", 7) == 0) acc = atoi(buf + 7); fclose(sf); }
-    CHECK(acc == (ui::kChristmasAccent + 1) % ui::themeCount(), "settings.ini has the accent one step after Christmas (%d)", acc);
+    CHECK(acc == ui::kOctaneAccent, "settings.ini has the accent one step after Christmas: Octane (%d)", acc);
     tap(VK_BACK); frames(3);
     CHECK(open("Advanced") && open("Diagnostics"), "opened Settings > Advanced > Diagnostics");
     shot("10_diagnostics");

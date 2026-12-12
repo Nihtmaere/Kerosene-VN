@@ -1,83 +1,44 @@
-# Kerosene v0.11.0-alpha
-
-> **Kerosene-VN** is a personal fork of [Kerosene](https://github.com/ACDevkit/Kerosene) 0.11.0-alpha by ACDevkit, with these changes:
-> **Add BuckMe pays in through the game's own transaction** (realKarasu's pull request [#98](https://github.com/ACDevkit/Kerosene/pull/98);
-> Lock and Set BuckMe stay off), and **jaxe is recognised**, with keys of its own (F12 opens the menu), and
-> **Player > Unlocks** opens the parts, weapons and clothes locked behind challenges (experimental), and **Remember My Options**
-> (the cheats you switch on come back as soon as the game starts) replaces Remember Options. Everything else is Kerosene as released. Builds come from GitHub Actions (artifact `Kerosene-asi`). MIT, as Kerosene.
-
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/eb4a60bf-39e7-4843-a749-6da4acd803c0" alt="Kerosene.gg" width="55%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/octane-logo.svg">
+    <img src="art/octane-logo-on-light.svg" alt="Octane" width="60%">
+  </picture>
 </p>
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/161b9acf-558c-43f5-8660-17a0b750fb2b" alt="Kerosene menu: main menu, Player, Vehicle Mods, Vehicle Spawner and Menu Settings" width="100%">
-</p>
+# Octane
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=_8GTZNQ_laI"><b>▶ Watch the Kerosene 0.9.0 showcase</b></a>
-</p>
+A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**), based on
+**[Kerosene](https://github.com/ACDevkit/Kerosene)** 0.11.0-alpha by ACDevkit (MIT). Offline only.
 
-A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**) running under **VIctory**, **foxhound**, **darner**,
-**larp** (CNF, and its forks: GIMZZY's build, larp-amd, Nerr, MiniXS, LarpCity, bandaid), **Ocean Drive** or **Vodka**,
-built on the **ViceHook** SDK. Offline only.
+Octane is a separate, unofficial project: it isn't made or supported by the Kerosene team. Please report problems with
+Octane here, not to them.
 
-**[Download the latest release](https://kerosene.gg/download/)** · [kerosene.gg](https://kerosene.gg) · **Source:** [GitHub](https://github.com/ACDevkit/Kerosene) (mirror: [git.kerosene.gg/ACDevKit/Kerosene](https://git.kerosene.gg/ACDevKit/Kerosene))
+## What Octane changes
 
-**Community:** [Discord](https://discord.gg/sDN7XhsYy7) · [Fluxer](https://fluxer.gg/FzUNNmdM) · [YouTube](https://www.youtube.com/@GetKerosene) · [X](https://x.com/KEROSENEGG)
+- **Player > Unlocks:** the vehicle parts, weapons and clothes the game keeps behind challenges, races and the story, open in
+  the shops. The paid editions' items are left alone.
+- **Remember My Options**, rewritten: the cheats you switch on come back as soon as the game starts.
+- **Wear Their Look** no longer freezes the game twice a second.
+- **Add BuckMe** pays in through the game's own transaction, so the money can be spent (realKarasu's pull request
+  [#98](https://github.com/ACDevkit/Kerosene/pull/98)). Lock and Set BuckMe stay off.
+- **jaxe** is recognised, with keys of its own: F12 opens the menu.
+- Its own name, logo, colours and update check.
 
-| Your build | You download |
-|---|---|
-| **VIctory**, **foxhound**, **Ocean Drive**, **darner** | [`Kerosene-<version>-victory-darner.zip`](https://kerosene.gg/download/victory-darner) |
-| **larp** (CNF) and its forks: GIMZZY's build, **larp-amd**, **Nerr**, **MiniXS**, LarpCity, **bandaid**; also **Vodka** | `Kerosene-<version>-larp.zip` from [kerosene.gg/download](https://kerosene.gg/download/) |
-
-Not sure? Download either one and run `install.bat`: it finds your game and tells you if it's the wrong zip.
-
-## New in 0.11.0
-
-**Become anyone and keep the story, outfits that come back 1:1, any menu row on a key, Auto Drive, Super Jump, Heat,
-and the menu in eight languages.**
-
-- **Wear Their Look:** look like any character while staying Jason or Lucia, so missions, the phone and shops keep
-  working; **Restore Original Character** always brings you back exactly as you were. A model you become fights like
-  your character, and **Phone Guard** stops the Contacts crash.
-- **Outfits 1:1:** saved outfits come back piece for piece in about a second, 15 slots and more; all 6,311 wardrobe
-  pieces are named and in the right lists, plus Extra Pieces and Jason's and Lucia's mission looks.
-- **Key Bindings:** any key, a combination like Alt+E or two pad buttons run any menu row with the menu closed. Every
-  hotkey can be a pad combo, and ViceHook's Reload Plugins can leave Insert.
-- **Remember My Options:** the cheats you switch on come back every time you play.
-- **Player:** Heat (end the police search after a chase), Fast Health Regeneration, Armour Vest, Super Jump up to 50 m.
-- **Vehicles:** Auto Drive to the waypoint or any place, Grip, Vehicle Jump, a Police Siren on any car or bike.
-- **Languages:** French, German, Latin American Spanish, Brazilian Portuguese, Russian and Turkish join English and
-  Chinese, with the game's own names for clothing, vehicles and weapons.
-- **Also:** a reorganized menu (11 pages, each on one screen), an update check, NEW tags, a Christmas banner.
-
-Every change, with credits, is in the [changelog](CHANGELOG.md).
+Everything is in the [changelog](CHANGELOG.md).
 
 ## Install
 
-1. Download the zip for your build (the table at the top) from [kerosene.gg/download](https://kerosene.gg/download/).
-2. Extract it and double-click **`install.bat`**: **[1]** finds your game, or **[2]** drag in the file you start the
-   game with. It backs up what it replaces, needs no admin rights and nothing from the internet.
-3. Start the game and press the menu key:
+Builds come from [GitHub Actions](../../actions) (artifact **Octane**; downloading needs a GitHub account). Close the
+game, then put `Kerosene.asi` and the `Kerosene` folder in your emulator's `mods` folder, beside `ViceHook.dll` from
+[Kerosene 0.11.0](https://github.com/ACDevkit/Kerosene/releases). Your `settings.ini` stays.
 
-| Emulator | Menu key |
-|---|---|
-| VIctory, foxhound, Ocean Drive | **F7** |
-| darner | **F6** |
-| larp, GIMZZY's build, larp-amd, LarpCity, MiniXS, bandaid, Vodka | **F4** |
-| Nerr | **F5** |
-| Any, on a pad | **RB + d-pad left** (R1 + left) |
-
-**Updating:** close the game and double-click **`update.bat`** (in the zip and in your `Kerosene` folder). It finds
-every copy, checks the download against the release's SHA-256 list and keeps your settings. Installing by hand, per
-emulator, uninstalling and troubleshooting: [release/INSTALL.txt](release/INSTALL.txt) (larp and its forks:
-[release/INSTALL-larp.txt](release/INSTALL-larp.txt)), also in each zip. Keep only **one** copy of Kerosene in the mods
-folder. Linux: a user runs it on larp under Wine/Proton (install into larp's folder inside its Wine prefix).
+The files are still called `Kerosene.asi` and `Kerosene\` on purpose: launchers, addons and your saved settings look for
+those names. Octane replaces Kerosene, so keep only one of them. Don't use Kerosene's `update.bat`: it would put
+Kerosene back.
 
 ## Features
 
-- **Player:** God Mode, health regeneration, armour, No Ragdoll, Run Speed up to 5x, Super Jump, Unlimited Focus,
+- **Player:** **Unlocks** (parts, weapons and clothes kept behind challenges), God Mode, health regeneration, armour, No Ragdoll, Run Speed up to 5x, Super Jump, Unlimited Focus,
   invisibility, wanted level (6 stars, lock), Heat, Criminal Profile and Relationship, Noclip, First Person, cash and
   BuckMe (with locks)
 - **Model Changer:** become any of 2,535 peds (310 animals, with controls to attack, jump, call and fly), Wear Their
@@ -111,7 +72,7 @@ anything not translated yet shows in English. To translate: [docs/TRANSLATING.md
 
 | | Keyboard | Pad (Xbox / PlayStation) |
 |---|---|---|
-| Open / close | F7 / F6 / F4 / F5 (see Install)* | RB + d-pad left (R1 + left)* |
+| Open / close | F12 under jaxe; F7 / F6 / F4 / F5 elsewhere* | RB + d-pad left (R1 + left)* |
 | Move / change value | Arrows (or Num 8 2 4 6) | d-pad |
 | Select / Back | Enter (Num 5) / Backspace or - (Num 0) | A / B (cross / circle) |
 | Ghost Observer / Noclip / First Person / Clean recording | F9 / F11 / F5 / F8 under VIctory* | two buttons you pick* |
@@ -130,7 +91,7 @@ in Settings > Advanced > Addon Settings, and one that keeps crashing is switched
 trust. Making one takes a single C header and two functions: [docs/ADDONS.md](docs/ADDONS.md) and the examples in
 `examples\` (addon API by [NaVAWU](https://github.com/NaVAWU), [pull request #30](https://github.com/ACDevkit/Kerosene/pull/30)).
 
-## Known limits (alpha)
+## Known limits
 
 Liveries and part upgrades, playing a single animation clip and skipping a mission have no native in 1.0.2.1 yet. While
 you play as another model the story can't find Jason or Lucia (use Wear Their Look instead). Cash is for build 1.0.2.1
@@ -139,12 +100,15 @@ only. The full list, with reasons: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 ## Building from source
 
 Install Visual Studio 2022+ (or the Build Tools) with **Desktop development with C++** and double-click `build.bat`: it
-writes `build\Kerosene.asi`. `release.bat` also makes the two zips and their SHA-256 list in `dist\`. Details, the code
-layout and the research notes: [docs/DEVELOPING.md](docs/DEVELOPING.md).
+writes `build\Kerosene.asi`. Details, the code layout and the research notes: [docs/DEVELOPING.md](docs/DEVELOPING.md).
+The pages in `docs\` and `release\` come from Kerosene and still use its name.
 
 ## Credits
 
-- [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Kerosene runs on (the zip's build is the
+Octane is **[Kerosene](https://github.com/ACDevkit/Kerosene) by [ACDevkit](https://github.com/ACDevkit)** with changes
+of its own. Nearly everything in it was made by ACDevkit and the people below, for Kerosene.
+
+- [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Octane runs on (the zip's build is the
   [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) branch). ScriptHook VI's GTA VI NativeDB
   (CC BY 4.0): native names. ViceViewerVI / OpenVI-CE name list (MIT): model names. vicerpf: the data scripts' archive
   tool. [GTA VI Landmarks Data](https://map.gtadb.org) (CC BY 4.0) by gtadb.org and contributors: the positions in
@@ -176,13 +140,12 @@ layout and the research notes: [docs/DEVELOPING.md](docs/DEVELOPING.md).
   larp-amd, MiniXS, Vodka, larp-dilih, foxhound, kilo-nvidia, darner, Ocean Drive).
 
 Each finding was checked against the game exe, and Kerosene's code is its own; `release\THIRD-PARTY.txt` has the
-details and licences. Not affiliated with Rockstar Games or Take-Two. Story mode only; Kerosene never touches online
+details and licences. Not affiliated with Rockstar Games or Take-Two. Story mode only; Octane never touches online
 play. This repository contains no game files: the scripts in `tools/` read your own copy.
 
 ## Licence
 
-Kerosene is MIT-licensed (`LICENSE`), copyright (c) 2026 ACDevkit and the Kerosene contributors. The official source is
-[github.com/ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) (mirrored at [git.kerosene.gg/ACDevKit/Kerosene](https://git.kerosene.gg/ACDevKit/Kerosene)) and the official site is [kerosene.gg](https://kerosene.gg).
-Forks and rebuilds are welcome under the MIT terms: keep the copyright and permission notice in `LICENSE`, and keep the
-third-party credits above and in `release\THIRD-PARTY.txt`, which carry their own terms (the NativeDB and the landmarks
-data need attribution under CC BY 4.0). Third-party parts keep their own licences.
+MIT (`LICENSE`), as Kerosene: copyright (c) 2026 ACDevkit and the Kerosene contributors. The original is at
+[github.com/ACDevkit/Kerosene](https://github.com/ACDevkit/Kerosene) and [kerosene.gg](https://kerosene.gg). If you share
+or change Octane, keep the notice in `LICENSE` and the third-party credits above and in `release\THIRD-PARTY.txt`, which carry
+their own terms (the NativeDB and the landmarks data need attribution under CC BY 4.0).

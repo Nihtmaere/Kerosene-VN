@@ -56,7 +56,7 @@ namespace util {
 std::string fmt(const char* f, ...);
 void notify(const char* f, ...);  // corner notification (skipped in clean recording mode) + one log line
 void toast(const char* f, ...);   // corner notification only: for when the same event already has its own log line
-void log(const char* f, ...);     // ViceHook.log, prefixed "[Kerosene]"
+void log(const char* f, ...);     // ViceHook.log, prefixed "[Octane]"
 std::string upper(std::string s);
 std::string lower(std::string s);
 std::string trim(const std::string& s);
@@ -298,7 +298,7 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
-    int accent = 5;             // Christmas (Limited), the holiday default
+    int accent = 6;             // Octane
     bool showLogo = true;
     bool snow = true;           // Christmas (and themes with snow=1): falling snow in the banner
     float textNudge = 0.0f;
@@ -394,6 +394,7 @@ int reloadThemes();                       // re-scan themes\ (also done whenever
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
+extern const int kOctaneAccent;
 }  // namespace ui
 
 // ============================================================================================

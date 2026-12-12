@@ -438,7 +438,7 @@ void readSavedLooks() {
 bool writeSavedLooks(const std::vector<SavedLook>& looks) {
     util::Ini ini;
     for (const SavedLook& l : looks) ini.set(util::fmt("%016llX.%d", (unsigned long long)l.model, l.index), "1");
-    return ini.save(savedLooksPath(), "# Kerosene saved character looks (Model Changer > Saved Character Looks): <model key>.<look> = 1\n");
+    return ini.save(savedLooksPath(), "# Octane saved character looks (Model Changer > Saved Character Looks): <model key>.<look> = 1\n");
 }
 
 void spawnInLook(const SavedLook l) {
@@ -645,7 +645,7 @@ int buildMenu() {
             .val([] { return wearlook::model() ? util::fmt("%d", wearlook::look()) : std::string("-"); });
         m.action("Previous Outfit", "The character's previous look.", [] { wearlook::nextLook(-1); });
         m.toggle("Match Body", wearlook::match(), "On by default: a woman's look is worn by Lucia and a man's by Jason. If you're "
-                 "the other one, Kerosene switches you first, the way the game's own character swap does (on foot, in free roam, "
+                 "the other one, Octane switches you first, the way the game's own character swap does (on foot, in free roam, "
                  "when the story lets you switch), so the look sits on the body it was made for and nothing stretches. Off: "
                  "whoever you are wears it, and a look made for the other body looks stretched.", [] { wearlook::saveSettings(); })
             .noSave();

@@ -52,7 +52,7 @@ void buildMenus() {
         .link("Bodyguards", guardsM, "Armed guards that follow you, ride with you and fight anyone who comes for you.");
     ui::get(creator)
         .toggle("Clean Recording Mode", &ui::settings.cleanMode,
-                "For OBS: while the menu is closed, Kerosene draws nothing (no marker, freecam bar or notifications). Hotkey: "
+                "For OBS: while the menu is closed, Octane draws nothing (no marker, freecam bar or notifications). Hotkey: "
                 "Settings > Hotkeys.")
         .noSave();  // always starts off, so a fresh game never hides the menu's notifications
     ui::get(home).rebuild = [=](ui::Menu& m) {
@@ -72,7 +72,7 @@ void buildMenus() {
             .link("Creator & Freecam", creator, "Ghost Observer, detached freecam, clean recording mode.")
             .link("Mission", mission, "Force a mission fail.");
         if (addons::known() > 0)
-            m.link("Addons", addonsM, "Pages added by other plugins that use Kerosene's addon API.");
+            m.link("Addons", addonsM, "Pages added by other plugins that use Octane's addon API.");
         m.link("Settings", settingsM, "Appearance, language, hotkeys (keyboard and controller), "
                "Remember Options, NEW tags, experimental options, turn everything off.");
     };
@@ -101,12 +101,12 @@ void uiMain() {
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();
     const std::string key = ui::keyName(ui::hotkey(ui::Hotkey::Menu));
-    util::log("v%s ready (game %u, ViceHook %06X, %s): %s opens the menu", KEROSENE_VERSION_STRING, ver, getHookVersion(),
+    util::log("v%s ready (game %u, ViceHook %06X, %s): %s opens the menu", OCTANE_VERSION, ver, getHookVersion(),
               ui::layerName(), key.c_str());
     if (ver != KEROSENE_GAME_BUILD)
-        util::toast("Kerosene v%s: untested game build %u (made for " KEROSENE_GAME_BUILD_STR ")", KEROSENE_VERSION_STRING, ver);
+        util::toast("Octane v%s: untested game build %u (made for " KEROSENE_GAME_BUILD_STR ")", OCTANE_VERSION, ver);
     else
-        util::toast("Kerosene v%s ready: %s opens the menu (pad: %s)", KEROSENE_VERSION_STRING, key.c_str(),
+        util::toast("Octane v%s ready: %s opens the menu (pad: %s)", OCTANE_VERSION, key.c_str(),
                     ui::padComboName(ui::padCombo(ui::Hotkey::Menu)).c_str());
 
     bool recovered = false;
@@ -136,7 +136,7 @@ void uiMain() {
             if (ui::hotkeyPressed(ui::Hotkey::ReloadPlugins)) {
                 util::log("hotkeys: Reload Plugins (pad)");
                 if (!ui::vhReload())
-                    util::notify("This ViceHook.dll can't reload on a pad combo: install Kerosene 0.11.0's ViceHook.dll (update.bat)");
+                    util::notify("This ViceHook.dll can't reload on a pad combo: install Kerosene 0.11.0's ViceHook.dll");
             }
             keybinds::tick(now);  // Key Bindings (0.11.0): after the menu, which had this frame's keys first
             bookmarks::tickHotkeys();

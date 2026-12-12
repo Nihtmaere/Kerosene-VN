@@ -1,7 +1,8 @@
 // Kerosene - the update check (0.11.0): is there a newer release than this one?
 //
 // Once a game start, a few seconds after Kerosene is ready, a background thread asks for the latest release's tag:
-// git.kerosene.gg (our Forgejo) first, then GitHub's API, then GitHub's /releases/latest page (where it redirects to, for
+// GitHub's API for Octane's own repository first (never Kerosene's: its releases would replace Octane), then GitHub's
+// /releases/latest page (where it redirects to, for
 // when the API is rate-limited). The first answer that is a version wins. Up to date (or this build is newer, a test
 // build): the version in the banner turns green. Older: a notification says which version is out, and the version turns
 // red. Nothing answered: the version stays as it was, and nothing is said (offline is fine).
@@ -135,7 +136,7 @@ struct Answer { int status = 0; std::string body, location; };
 
 // One HTTPS GET. Redirects aren't followed (the third source reads where it would go). False: no answer at all.
 bool get(const wchar_t* host, const wchar_t* path, Answer* out) {
-    static const std::wstring agent = util::toWide("Kerosene/" KEROSENE_VERSION_STRING " (update check; https://kerosene.gg)");
+    static const std::wstring agent = util::toWide("Octane/" OCTANE_VERSION " (update check)");
     HINTERNET s = WinHttpOpen(agent.c_str(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!s) s = WinHttpOpen(agent.c_str(), WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);  // before Windows 8.1
     if (!s) return false;
@@ -175,10 +176,9 @@ HMODULE g_self = nullptr;
 
 DWORD WINAPI worker(void*) {
     struct Source { const wchar_t* host; const wchar_t* path; const char* name; bool redirect; };
-    static const Source kSources[] = {
-        {L"git.kerosene.gg", L"/api/v1/repos/ACDevKit/Kerosene/releases/latest", "git.kerosene.gg", false},
-        {L"api.github.com", L"/repos/ACDevkit/Kerosene/releases/latest", "GitHub", false},
-        {L"github.com", L"/ACDevkit/Kerosene/releases/latest", "GitHub (release page)", true},
+    static const Source kSources[] = {  // Octane's own repository: if it is renamed, change it here (redirects aren't followed)
+        {L"api.github.com", L"/repos/Nihtmaere/Kerosene-VN/releases/latest", "GitHub", false},
+        {L"github.com", L"/Nihtmaere/Kerosene-VN/releases/latest", "GitHub (release page)", true},
     };
     for (const Source& src : kSources) {
         Answer a;
@@ -224,19 +224,19 @@ bool launch() {
 
 void finish() {
     Version cur, latest;
-    if (!g_tag[0] || !parse(KEROSENE_VERSION_STRING, &cur) || !parse(g_tag, &latest)) {
+    if (!g_tag[0] || !parse(OCTANE_VERSION, &cur) || !parse(g_tag, &latest)) {
         g_state = State::Unknown;
         util::log("updates: no release version could be read (offline, or the servers didn't answer); nothing said");
         return;
     }
     const int c = compare(latest, cur);
     g_state = c > 0 ? State::Outdated : State::UpToDate;
-    util::log("updates: the latest release is %s (from %s), this is v%s: %s", g_tag, g_from, KEROSENE_VERSION_STRING,
+    util::log("updates: the latest release is %s (from %s), this is v%s: %s", g_tag, g_from, OCTANE_VERSION,
               c > 0 ? "an update is out" : c == 0 ? "up to date" : "this build is newer");
     if (g_state == State::Outdated && !g_told) {
         g_told = true;
-        util::notify(i18n::tr("Kerosene %s is out (you have v%s): kerosene.gg/download, or update.bat in the Kerosene folder").c_str(),
-                     latestText().c_str(), KEROSENE_VERSION_STRING);
+        util::notify(i18n::tr("Octane %s is out (you have v%s): download it from Octane's GitHub page").c_str(),
+                     latestText().c_str(), OCTANE_VERSION);
     }
 }
 }  // namespace
