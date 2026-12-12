@@ -7,8 +7,8 @@
 
 # Octane
 
-A story-mode menu for **GTA VI** (Xbox Series build **1.0.2.1**), based on
-**[Kerosene](https://github.com/ACDevkit/Kerosene)** 0.11.0-alpha by ACDevkit (MIT). Offline only.
+A story-mode menu for **GTA VI**, based on **[Kerosene](https://github.com/ACDevkit/Kerosene)** by ACDevkit (MIT). Offline
+only. Made for **game version 1.0.2.1** (Xbox Series).
 
 Octane is a separate, unofficial project: it isn't made or supported by the Kerosene team. Please report problems with
 Octane here, not to them.
@@ -30,7 +30,7 @@ Everything is in the [changelog](CHANGELOG.md).
 
 Builds come from [GitHub Actions](../../actions) (artifact **Octane**; downloading needs a GitHub account). Close the
 game, then put `Kerosene.asi` and the `Kerosene` folder in your emulator's `mods` folder, beside `ViceHook.dll` from
-[Kerosene 0.11.0](https://github.com/ACDevkit/Kerosene/releases). Your `settings.ini` stays.
+[Kerosene's download](https://github.com/ACDevkit/Kerosene/releases/tag/v0.11.0-alpha). Your `settings.ini` stays.
 
 The files are still called `Kerosene.asi` and `Kerosene\` on purpose: launchers, addons and your saved settings look for
 those names. Octane replaces Kerosene, so keep only one of them. Don't use Kerosene's `update.bat`: it would put
@@ -58,7 +58,7 @@ Kerosene back.
 Every feature, with its status, is in [docs/FEATURES.md](docs/FEATURES.md).
 
 **Badges:** no badge = checked in the game; **EXP** = built on natives not yet confirmed in game (Settings >
-Experimental Options locks them); **N/A** = no native for it in 1.0.2.1 yet (the row names the alternative).
+Experimental Options locks them); **N/A** = the game has no known way to do it yet (the row names the alternative).
 *Settings > Advanced > Diagnostics* checks the natives live.
 
 ## Languages
@@ -93,9 +93,9 @@ trust. Making one takes a single C header and two functions: [docs/ADDONS.md](do
 
 ## Known limits
 
-Liveries and part upgrades, playing a single animation clip and skipping a mission have no native in 1.0.2.1 yet. While
-you play as another model the story can't find Jason or Lucia (use Wear Their Look instead). Cash is for build 1.0.2.1
-only. The full list, with reasons: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
+Liveries and part upgrades, playing a single animation clip and skipping a mission have no known way in the game yet. While
+you play as another model the story can't find Jason or Lucia (use Wear Their Look instead). Cash works on
+game version 1.0.2.1 only. The full list, with reasons: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
 ## Building from source
 
