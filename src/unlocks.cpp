@@ -15,7 +15,8 @@
 // game's own locks back, so the table is looked at again every few seconds while a switch is on.
 //
 // Only vehicle parts, weapons with their attachments, and wardrobe pieces are touched. The same table also holds the story's own unlocks (gadgets,
-// features, shops): those are left alone.
+// features, shops): those are left alone. So is what belongs to a paid edition (the Ultimate Edition's shops, the
+// pre-order pack): the game's own award list says which items those are (kPaidAwards), whatever edition you have.
 #include "kerosene.h"
 
 #include <algorithm>
@@ -34,6 +35,10 @@ constexpr uint8_t kUnlocked = 2, kVisible = 4, kPurchasable = 8, kOpen = kUnlock
 // The catalog's classes (joaat of the names).
 constexpr uint32_t kClassPart = 0x7A5E4819u, kClassWeapon = 0xE68A4A98u, kClassAttachment = 0xC38FD3EFu;  // vehiclemod, weapon, weapon_mod
 constexpr int kMaxCatalog = 65535;
+// The awards that lock or grant a paid edition's items, read from the game's award catalog. The wardrobe's data shows what
+// they are: 370622CB locks, and 001414A1 unlocks, the Ultimate Edition shops' stock; 90EE1CD2 and 612037F0 do the same
+// for a small set of 80s pieces (the pre-order pack, by its look).
+constexpr uint32_t kPaidAwards[] = {0x370622CBu, 0x001414A1u, 0x90EE1CD2u, 0x612037F0u};
 constexpr double kEvery = 5.0;      // seconds between looks at the table while a switch is on
 constexpr size_t kPerFrame = 300;   // items changed in one frame
 constexpr uint32_t kMaxTable = 1u << 18;
@@ -44,8 +49,10 @@ struct CatalogItem { uint32_t item, cls; };
 
 std::vector<std::pair<uint32_t, uint8_t>> g_known;  // item -> Kind, sorted by item
 std::vector<std::pair<uint32_t, uint32_t>> g_classes;  // every catalog item -> its class, sorted by item
+std::vector<uint32_t> g_paid;                        // a paid edition's items, sorted: never touched
 bool g_knownDone = false;
-int g_knownTries = 0;
+int g_knownTries = 0, g_paidTries = 0;
+constexpr int kPaidTries = 12;                       // a look every 5 s: a minute
 std::unordered_map<uint32_t, uint8_t> g_before;     // items unlocked here -> their flags before
 std::vector<Job> g_jobs;
 size_t g_nextJob = 0;
@@ -60,6 +67,7 @@ constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint64_t kTableRva = 0x0A922F90;
 constexpr uint64_t kApplyRva = 0x0093E830;
 constexpr uint64_t kCatalogRva = 0x0ABB75A0;
+constexpr uint64_t kAwardsRva = 0x0ABB81F8;
 constexpr uint32_t kReasonLoading = 0x781E7A31u;
 const uint8_t kApplySig[] = {0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x28, 0x44, 0x89, 0xC3, 0x48, 0x89, 0xD7,
                              0x48, 0x89, 0xCE, 0xE8, 0xCA, 0x00, 0x00, 0x00, 0x84, 0xC0, 0x0F, 0x85, 0x91, 0x00};
@@ -138,6 +146,30 @@ int guardedCatalog(CatalogItem* out, int cap) {
         return -1;
     }
 }
+// The items one award locks or unlocks (0x00312600 finds an award, 0x02EBF6E0 walks its list). The award catalog: +18
+// rows of 0x70 bytes sorted by id, +20 u16 count; a row: +0 u32 id, +30 its list (0x18 bytes each, +0 u32 item), +38 u16
+// count. -1: not loaded yet or unreadable, -2: no such award.
+int guardedAward(uint32_t award, uint32_t* out, int cap) {
+    __try {
+        const uint64_t cat = *reinterpret_cast<const uint64_t*>(g_base + kAwardsRva);
+        if (!pointerLike(cat)) return -1;
+        const uint64_t rows = *reinterpret_cast<const uint64_t*>(cat + 0x18);
+        const int count = *reinterpret_cast<const uint16_t*>(cat + 0x20);
+        if (!count || !pointerLike(rows)) return -1;
+        for (int i = 0; i < count; ++i) {
+            const uint64_t row = rows + uint64_t(i) * 0x70;
+            if (*reinterpret_cast<const uint32_t*>(row) != award) continue;
+            const uint64_t list = *reinterpret_cast<const uint64_t*>(row + 0x30);
+            const int n = *reinterpret_cast<const uint16_t*>(row + 0x38);
+            if (n > cap || (n && !pointerLike(list))) return -1;
+            for (int k = 0; k < n; ++k) out[k] = *reinterpret_cast<const uint32_t*>(list + uint64_t(k) * 0x18);
+            return n;
+        }
+        return -2;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return -1;
+    }
+}
 bool guardedApply(uint32_t item, uint8_t flags) {
     Change c = {};
     c.item = item;
@@ -156,12 +188,45 @@ int g_state = -1;
 bool check() { return false; }
 int guardedRead(Row*, int) { return -1; }
 int guardedCatalog(CatalogItem*, int) { return -1; }
+int guardedAward(uint32_t, uint32_t*, int) { return -1; }
 bool guardedApply(uint32_t, uint8_t) { return false; }
 #endif
 
-// Which items are vehicle parts, weapons or wardrobe pieces. False: the game's part catalog isn't readable yet.
+// Lists the paid editions' items. False: not all of it could be read, so nothing can be told apart.
+bool buildPaid() {
+    std::vector<uint32_t> list(size_t(65535));
+    std::string counts;
+    g_paid.clear();
+    for (uint32_t award : kPaidAwards) {
+        const int n = guardedAward(award, list.data(), int(list.size()));
+        if (n < 0) {
+            if (!g_paidTries) util::log("unlocks: award %08X %s", award, n == -2 ? "isn't in the award list" : "can't be read yet");
+            return false;
+        }
+        counts += util::fmt(" %08X:%d", award, n);
+        g_paid.insert(g_paid.end(), list.begin(), list.begin() + n);
+    }
+    std::sort(g_paid.begin(), g_paid.end());
+    g_paid.erase(std::unique(g_paid.begin(), g_paid.end()), g_paid.end());
+    if (g_paid.empty()) return false;
+    util::log("unlocks: %zu items of paid editions, never touched (by award:%s)", g_paid.size(), counts.c_str());
+    return true;
+}
+bool paid(uint32_t item) { return std::binary_search(g_paid.begin(), g_paid.end(), item); }
+
+// Which items are vehicle parts, weapons or wardrobe pieces, without the paid editions' ones. False: the game's catalogs
+// aren't readable yet.
 bool buildKnown() {
     if (g_knownDone) return true;
+    if (!buildPaid()) {
+        if (++g_paidTries == kPaidTries) {  // never without the list: a paid item could be opened
+            g_state = -1;
+            g_on[kParts] = g_on[kWeapons] = g_on[kClothes] = false;
+            util::log("unlocks: off: the paid editions' items couldn't be read");
+            util::notify("Unlocks: couldn't read which items to leave alone, switched off");
+        }
+        return false;
+    }
     std::vector<CatalogItem> items(static_cast<size_t>(kMaxCatalog));
     const int n = guardedCatalog(items.data(), kMaxCatalog);
     if (n < 0 && ++g_knownTries < 5) return false;
@@ -180,6 +245,15 @@ bool buildKnown() {
     const size_t nWeapons = g_known.size() - nParts;
     for (uint32_t h : wardrobe::unlockableItems()) g_known.emplace_back(h, uint8_t(kClothes));
     const size_t nClothes = g_known.size() - nParts - nWeapons;
+    const size_t all = g_known.size();
+    int skipped[kKinds] = {};
+    g_known.erase(std::remove_if(g_known.begin(), g_known.end(), [&](const std::pair<uint32_t, uint8_t>& k) {
+        if (!paid(k.first)) return false;
+        ++skipped[k.second];
+        return true;
+    }), g_known.end());
+    util::log("unlocks: left out as paid: %zu (%d vehicle parts, %d weapons and attachments, %d wardrobe pieces)",
+              all - g_known.size(), skipped[kParts], skipped[kWeapons], skipped[kClothes]);
     std::sort(g_known.begin(), g_known.end());
     g_knownDone = true;
     util::log("unlocks: items known: catalog %d, %zu vehicle parts, %zu weapons and attachments, %zu wardrobe pieces", n, nParts, nWeapons,
@@ -279,7 +353,7 @@ int buildMenu() {
         .info("Weapons Still Locked", "Weapons locked now, of all the game's unlock list has.", [] { return lockedText(kWeapons); })
         .info("Clothes Still Locked", "Wardrobe pieces locked now, of all the game's unlock list has.", [] { return lockedText(kClothes); })
         .info("How It Works", "Your challenges and races aren't completed and keep their progress: only the lock on the item goes, while "
-              "its switch is on. Switched off, the locks come back. Story unlocks (gadgets, features) are never touched.");
+              "its switch is on. Switched off, the locks come back. Story unlocks (gadgets, features) and the paid editions' items are never touched.");
     return id;
 }
 

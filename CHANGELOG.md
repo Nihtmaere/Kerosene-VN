@@ -16,7 +16,8 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
   noclip, Page Down First Person; jaxe's own F5 to F11 can't be hotkeys.
 - **Player > Unlocks** (EXP, game build 1.0.2.1): vehicle parts (underglow, wheels...), weapons and clothes the game keeps for
   challenges, races and the story, unlocked in the shops through the game's own unlock routine, the way a save's load does it.
-  Challenges aren't completed, and story unlocks are left alone. Rewritten after a first version changed nothing in the shops;
+  Challenges aren't completed, and story unlocks and the paid editions' items (the Ultimate Edition's shops, the
+  pre-order pack) are left alone. Rewritten after a first version changed nothing in the shops;
   not yet tried in game since.
 - **Fixed: the game froze twice a second, or ran at 2 fps, after Wear Their Look**, in every later session too, even with the look
   off. Reading what Jason or Lucia wear asked Windows about the game's memory in a way that takes about 3 ms each time.
