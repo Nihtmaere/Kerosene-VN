@@ -11,6 +11,8 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
   once, at the first start). The readme credits Kerosene by ACDevkit, and About still names the people behind each feature.
 - **The update check asks for Octane's releases**, never Kerosene's, and update.bat no longer runs: both would have replaced
   Octane with Kerosene.
+- **Unlocks is the last row of the Player page**, so Cash & Bank and Jason & Lucia sit together, and About credits Unlocks and
+  Remember My Options in place of the Remember Options they replaced.
 - **Files keep Kerosene's names** (`Kerosene.asi`, the `Kerosene` folder), so launchers, addons and saved settings keep working.
 - **Add BuckMe pays in for real, so the money can be spent.** realKarasu's pull request
   [#98](https://github.com/ACDevkit/Kerosene/pull/98): the game's own transaction instead of writing the number, up to the

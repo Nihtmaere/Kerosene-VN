@@ -584,6 +584,8 @@ int buildMenu() {
     ui::get(about)
         .info("Octane", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" OCTANE_VERSION); })
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
+        .info("Unlocks", "The vehicle parts, weapons and clothes kept behind challenges, races and the story, opened in the shops: Nihtmaere, for Octane.")
+        .info("Remember My Options", "The cheats you switch on come back as soon as the game starts: Nihtmaere, for Octane.")
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
         .info("Model Names", "Public GTA VI name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
@@ -612,8 +614,6 @@ int buildMenu() {
         .info("Body Shape", "Body sliders, size, face, fit and bounce: the Modmee Character Editor by Modmee (github.com/Modmee), built on the research of KLVS and Z-ROX; body control names from SixNG by holdmysocks.")
         .info("Hotkeys under larp", "The menu off larp's F5 and F8, and keys of their own for Nerr and MiniXS: Marek-Codex (github.com/Marek-Codex), pull request #49.")
         .info("Vehicle Mods", "Live custom paint from the game's own paint catalog, and nitrous: Marek-Codex, pull request #23, after VISE by letilav0 (MIT).")
-        .info("Remember Options", "Your menu options kept between sessions: Gamen0ut, pull request #59; asked for by gtxyy "
-              "(github.com/gtxyy), issue #77.")
         .info("Heat", "Clear Heat and the profiling icons, from the police records in memory: Gamen0ut, pull request #62, with the "
               "heat tiers worldsmith by worldsmithh lists.")
         .info("Auto Drive and Hotkeys", "Auto Drive, the Teleport to Waypoint and Undo Last Teleport hotkeys, and letters and digits as "

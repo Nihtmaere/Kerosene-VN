@@ -866,9 +866,9 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
         .link("First Person", firstPersonM, "The game's own first-person view, also in vehicles (hotkey: Settings > Hotkeys).")
         .val([] { return std::string(firstperson::on() ? "On" : "Off"); })
         .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.")
+        .link("Jason & Lucia", storyM, "Their Criminal Profile, their Relationship, and bringing the other one to you.")
         .link("Unlocks", unlocksM, "Underglow, wheels, weapons and clothes the game keeps for challenges, races and the story: "
-              "unlocked in the shops.")
-        .link("Jason & Lucia", storyM, "Their Criminal Profile, their Relationship, and bringing the other one to you.");
+              "unlocked in the shops.");
     // ---- Health & Abilities ----
     ui::get(abilitiesM)
         .toggle("Fast Health Regeneration", &S.regen, "Your health refills by itself, fast: 1.5 s after the last hit, from empty to "
