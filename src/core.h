@@ -238,6 +238,9 @@ struct Menu {
     Menu& right(std::function<void()> fn, std::string hint = "Action");  // a second action for the last item, on Right
     Menu& noWrap();                              // the last item (a list) stops at its first and last option
     Menu& onEnter(std::function<void()> fn);     // the last item (a list): run fn on select, not on each change
+    Menu& keep(const char* key);                 // remembers the last toggle / number / list between sessions (remember.cpp)
+    // Marks of 0.11.0's Remember Options (also Item::remember, quiet, rememberAs): this fork remembers only keep() rows,
+    // so they do nothing here. They stay so that merging Kerosene's updates stays easy.
     Menu& noSave();                              // the last item isn't remembered between sessions (Remember Options)
     Menu& quietRestore();                        // the last item comes back without its change code running (Remember Options)
     Menu& saveAs(std::string key);               // the last item's name in settings.ini, when its label is built or translated

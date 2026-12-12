@@ -289,7 +289,7 @@ int buildMenu(const std::function<void(ui::Menu&)>& afterPaint) {
                 g_unlimited = false;
                 util::notify("Unlimited Nitrous needs natives this game build doesn't have");
             }
-        })
+        }).keep("unlimited_nitrous")
         .exp()
         .action("Refill Nitrous", "Fills the nitrous of the vehicle you're in once.", [] {
             const Vehicle v = game::vehicle();

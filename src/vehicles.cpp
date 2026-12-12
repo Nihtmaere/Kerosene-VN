@@ -774,6 +774,11 @@ int buildSpawner() {
         addModelItems(m, all, m.filter);
     };
 
+    // This page's rows are made each time it's opened: their remembered values are named here (Remember My Options).
+    remember::keep("spawn_inside", &g_spawnInside);
+    remember::keep("despawn_previous", &g_despawnPrev);
+    remember::keep("no_key_needed", &vnokey::enabled());
+    remember::keep("show_rejected", &g_showRejected);
     ui::get(id).rebuild = [](ui::Menu& m) {
         m.toggle("Spawn Inside", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
                  "nearest clear spot in front of you.")
@@ -973,8 +978,8 @@ int buildOptions() {
                 VEHICLE::SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(v, TRUE);
                 VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, TRUE);
             }
-        })
-        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.")
+        }).keep("veh_indestructible")
+        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.").keep("veh_auto_repair")
         .action("Fix Tyres", "Repair every tyre.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
@@ -996,7 +1001,7 @@ int buildOptions() {
             return s_text;
         })
         .toggle("Infinite Fuel", &vfuel::infinite(), "The vehicle you're in never runs out of fuel: its tank is kept full "
-                "(any vehicle you get into while this is on). Off: it burns fuel again from where it is.")
+                "(any vehicle you get into while this is on). Off: it burns fuel again from where it is.").keep("veh_infinite_fuel")
         .action("Unlock (No Key)", "Lets you start the car you're in without the Key Cloner: unlocks it and clears its "
                 "immobilizer, so \"Clone Key\" goes away and the engine starts. Works on any car, at any point in the story.", [] {
             Vehicle v = needVehicle();

@@ -339,6 +339,7 @@ void save() {
         ini.set(padIniKey(ui::Hotkey(i)).c_str(), s.pads[i] ? ui::padComboName(s.pads[i], true) : std::string(i ? "none" : "auto"));
     }
     addons::writeSettings(ini);
+    remember::write(ini);
     ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key, waypoint_key, undo_teleport_key,\n"
                      "# auto_drive_key, vehicle_jump_key, restore_character_key): F1-F12, B-Z (not W/A/S/D), 0-9, Home, End,\n"
@@ -461,23 +462,10 @@ int buildMenu() {
               "the menu closed: Speed Boost, God Mode, a list's next option, a page to open. Add Binding, go to the row, "
               "press Enter, then the key.")
         .markNew("0.11.0")
-        .toggle("Remember Options", &remember::enabled(),
-                "On by default: every switch, number and list you set comes back at the next game start, a few "
-                "seconds after you're in control (kept in settings.ini). Noclip, the freecam, the freezes, Riot "
-                "Mode, Keep Area Clear, the clock and game speed always start as usual, and your game's own progress "
-                "is never set back. Off: nothing comes back.",
-                [] {
-                    remember::setEnabled(remember::enabled());
-                    util::notify(remember::enabled() ? "Remember Options on: what you have set comes back next time"
-                                                     : "Remember Options off: your options start as usual next time");
-                })
-        .markNew("0.11.0")
-        .action("Forget Remembered Options", "Clears every remembered option from settings.ini. What's on now stays on "
-                "until you close the game; with Remember Options on, only what you change from here is remembered.", [] {
-            remember::forget();
-            util::notify("Remembered options forgotten");
-        })
-        .val([] { return util::fmt("%d", remember::count()); })
+        .toggle("Remember My Options", &remember::enabled(),
+                "On: the cheats you switch on (God Mode, Never Wanted, unlimited stamina, Focus, ammo, fuel and nitrous, "
+                "No Reload, Super Jump, the locks, the Unlocks...) come back on as soon as the game starts. Off: every game "
+                "starts with them off.", persist)
         .toggle("NEW Tags", &s.newTags, "A small NEW tag after what's new in this version, until you've seen it (rest on it for a "
                 "moment, or use it); a dot on the pages that lead to something new. Each version's tags go by themselves at the "
                 "next update.", persist)
@@ -500,6 +488,7 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             vautodrive::reset();
+            remember::changed();  // remembered options are off now too
             util::notify("All Kerosene effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
         })

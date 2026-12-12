@@ -267,13 +267,13 @@ int buildMenu() {
     const int id = ui::create("Unlocks");
     ui::get(id)
         .toggle("Vehicle Parts", &g_on[kParts], "Underglow, wheels and every other vehicle part the game keeps for a challenge, a "
-                "race or the story: unlocked in the mod shops. Open the shop's menu again after switching it.", switched)
+                "race or the story: unlocked in the mod shops. Open the shop's menu again after switching it.", switched).keep("unlock_parts")
         .exp()
         .toggle("Weapons", &g_on[kWeapons], "Weapons and attachments the game keeps for a challenge or the story: unlocked in the gun "
-                "stores. To have a weapon at once, use Weapons > Loadouts.", switched)
+                "stores. To have a weapon at once, use Weapons > Loadouts.", switched).keep("unlock_weapons")
         .exp()
         .toggle("Clothes & Looks", &g_on[kClothes], "Clothes, hair, tattoos and accessories kept for a challenge or the story: "
-                "unlocked in their shops. Pieces the game never hands out (probably cut) stay as they are.", switched)
+                "unlocked in their shops. Pieces the game never hands out (probably cut) stay as they are.", switched).keep("unlock_clothes")
         .exp()
         .info("Parts Still Locked", "Vehicle parts locked now, of all the game's unlock list has.", [] { return lockedText(kParts); })
         .info("Weapons Still Locked", "Weapons locked now, of all the game's unlock list has.", [] { return lockedText(kWeapons); })

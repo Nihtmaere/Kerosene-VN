@@ -36,7 +36,4 @@ void menuDump() {
     printf("pages reached: %zu of %d\n", seen.size(), ui::menuCount());
     for (int i = 0; i < ui::menuCount(); ++i)
         if (!seen.count(i)) printf("  unreached: %s (%zu rows)\n", ui::get(i).title.c_str(), ui::get(i).items.size());
-    // Remember Options keys of every row reached (KEROSENE_SIM_DUMP=keys): a reorganization must keep them.
-    if (const char* d = getenv("KEROSENE_SIM_DUMP"); d && std::string(d) == "keys")
-        remember::eachKey([](const std::string& k) { printf("KEY %s\n", k.c_str()); });
 }

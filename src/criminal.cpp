@@ -141,6 +141,14 @@ void tick(double now) {
 
 int buildMenu() {
     const int id = ui::create("Criminal Profile", "criminal_profile");
+    // Remember My Options: the lock goes on again on what the loaded save has.
+    for (int who = 0; who < 2; ++who)
+        remember::keepLater(who ? "lock_lucia_profile" : "lock_jason_profile", &g[who].lock, [who] {
+            if (!supported() || !std::isfinite(score(who))) return false;
+            g[who].lock = true;
+            relock(who);
+            return true;
+        });
     ui::get(id).rebuild = [](ui::Menu& m) {
         const bool ok = supported();
         const std::vector<std::string> names(std::begin(kNames), std::end(kNames));

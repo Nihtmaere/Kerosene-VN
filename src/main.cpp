@@ -90,14 +90,13 @@ void uiMain() {
     srand(GetTickCount());
     settingsm::load();
     keybinds::load();
-    remember::load();
     speedometer::load();
     visuals::load();
     models::load();
     bookmarks::load();
     locations::load();
     buildMenus();
-    remember::snapshotDefaults();  // every module has loaded its own settings: what the rows hold now is their default
+    remember::load();  // the remembered options get their values back (Kerosene-VN)
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();

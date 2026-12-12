@@ -508,16 +508,18 @@ std::string status();         // the row's value: "v0.10.2-alpha (up to date)", 
 bool newer(const std::string& a, const std::string& b);  // version a after b (tests)
 bool valid(const std::string& tag);
 }  // namespace updates
-namespace remember {
-bool& enabled();          // Settings > Remember Options
-void setEnabled(bool on);
-void load();              // settings.ini, before the menus are built
-void snapshotDefaults();  // after the menus are built: every static row's value is its default
-void changed();           // a row changed in the menu (ui.cpp): write soon
-void eachKey(const std::function<void(const std::string&)>& fn);  // every saveable row's key (built pages): for checks
-void pageBuilt(int id);   // a dynamic page built its rows (ui.cpp): the first build gives their defaults
-void forget();            // Settings > Forget Remembered Options
-int count();              // remembered options in settings.ini
+namespace remember {     // Remember My Options (remember.cpp): settings.ini keep_<key>
+bool& enabled();          // Settings > Remember My Options
+// Options to remember, before load(): each one's own tick must apply it from the value alone (Menu::keep does this for a
+// row; these are for rows of pages built each time they're opened).
+void keep(const char* key, bool* b);
+void keep(const char* key, int* i, int mn, int mx);
+void keep(const char* key, float* f, float mn, float mx);
+// One that has to read the game first (a lock): start() puts it on, seconds into the game; false: not possible yet.
+void keepLater(const char* key, bool* b, std::function<bool()> start);
+void load();               // after the menus are built: sets the remembered values back
+void write(util::Ini& ini);  // settingsm::save
+void changed();            // a row changed in the menu (ui.cpp): written at once if it's a remembered one
 void tick(double now);
 }  // namespace remember
 namespace selftest  { void tick(double now); }

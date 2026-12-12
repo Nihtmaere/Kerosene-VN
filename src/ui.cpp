@@ -412,6 +412,15 @@ Menu& Menu::na() { if (!items.empty()) items.back().badge = Badge::NA; return *t
 Menu& Menu::val(std::function<std::string()> v) { if (!items.empty()) items.back().value = std::move(v); return *this; }
 Menu& Menu::noWrap() { if (!items.empty()) items.back().wrap = false; return *this; }
 Menu& Menu::onEnter(std::function<void()> fn) { if (!items.empty()) items.back().enter = std::move(fn); return *this; }
+Menu& Menu::keep(const char* key) {  // Remember My Options (remember.cpp)
+    if (items.empty()) return *this;
+    const Item& it = items.back();
+    if (it.type == Type::Toggle && it.b) remember::keep(key, it.b);
+    else if (it.type == Type::Int && it.i) remember::keep(key, it.i, it.imin, it.imax);
+    else if (it.type == Type::List && it.i) remember::keep(key, it.i, 0, int(it.opts.size()) - 1);
+    else if (it.type == Type::Float && it.f) remember::keep(key, it.f, it.fmin, it.fmax);
+    return *this;
+}
 Menu& Menu::noSave() { if (!items.empty()) items.back().remember = false; return *this; }
 Menu& Menu::quietRestore() { if (!items.empty()) items.back().quiet = true; return *this; }
 Menu& Menu::saveAs(std::string key) { if (!items.empty()) items.back().key = std::move(key); return *this; }
@@ -556,7 +565,6 @@ static void runRebuild(int id) {
     if (m.rebuild) {
         m.items.clear();
         m.rebuild(m);
-        remember::pageBuilt(id);  // the first build of a dynamic page gives its rows' defaults
     }
 }
 void rebuildMenu(int id) { if (id >= 0 && id < menuCount()) runRebuild(id); }
@@ -1768,12 +1776,11 @@ void adjust(Item& it, int dir) {
     }
     default: break;
     }
-    const bool remembered = it.remember;  // read first: the handler may rebuild the page and replace this item
     if (changed && it.fn) {
         auto action = it.fn;  // a copy: an onChange that refreshes the page (Show Rejected Models) replaces this item
         action();
     }
-    if (changed && remembered) remember::changed();  // written within a second (any other change is found by polling)
+    if (changed) remember::changed();  // Remember My Options: settings.ini gets the new value
 }
 
 void activate(Item& it) {

@@ -892,11 +892,9 @@ void bodyshapeTest(int& pass, int& fail, void (*frames)(int));  // bodyshape_tes
 void simTap(int vk) { tap(vk); }                // for addons_test.cpp
 void simType(const char* s) { type(s); }
 
-// ------------------------------------------------------------------ 0.11.0: Remember Options (KEROSENE_SIM_REMEMBER=1, then =2)
-// Two runs on one Kerosene folder, as two game sessions. Run 1 switches Remember Options on and sets a few rows: through
-// the menu, and one from outside the menu (as a hotkey or another feature would). Run 2 starts on the settings.ini run 1
-// left and checks what comes back, and when: a list by its option's text, a dynamic page's rows, never a noSave row.
-namespace remember { bool& enabled(); int count(); }
+// ------------------------------------------------------------------ Kerosene-VN: Remember My Options (KEROSENE_SIM_REMEMBER=1, 2, 3)
+// Three runs on one Kerosene folder, as three game sessions: options set, options back at once, the switch off.
+namespace remember { bool& enabled(); }
 namespace vfuel { bool& infinite(); }
 static std::map<std::string, std::string> simRemembered() {
     std::map<std::string, std::string> kv;
@@ -912,7 +910,6 @@ static std::map<std::string, std::string> simRemembered() {
     fclose(f);
     return kv;
 }
-static int simRememberedCount() { int n = 0; for (auto& kv : simRemembered()) n += kv.first.rfind("remember.", 0) == 0; return n; }
 static bool simCalledWith(const std::string& name, uint64_t a0, uint64_t a1, double since) {
     for (auto& c : g_calls) if (c.name == name && c.t >= since && c.cells.size() >= 2 && c.cells[0] == a0 && (c.cells.back() & 0xFF) == a1) return true;  // the entity first, the switch last
     return false;
@@ -922,86 +919,50 @@ static int rememberRun(int phase) {
     g_pedOk.insert(PLAYER_KEY);
     auto back = [] { tap(VK_BACK); frames(3); };
     auto flip = [](const char* label) { bool ok = selectRow(label, 60); tap(VK_RETURN); frames(3); return ok; };
+    const std::string ini = g_root + "mods/Kerosene/settings.ini";
     if (phase == 1) {
-        printf("== 0.11.0 Remember Options, session 1: on by default, set options\n");
+        printf("== Remember My Options, session 1: set options\n");
+        FILE* f = fopen(ini.c_str(), "w");  // what 0.11.0's own version left, and one option the fork kept before it
+        if (f) { fputs("remember_options=1\nremember.ammo.No Reload=1\nkeep_stamina=1\n", f); fclose(f); }
         DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
         frames(60);
-        CHECK(remember::enabled() && simRememberedCount() == 0, "on by default (no settings.ini yet), nothing remembered");
-        frames(360);
-        CHECK(remember::enabled() && simRememberedCount() == 0 && simRemembered().count("remember_options") == 0, "after the start: nothing written while nothing changed (no key needed: on is the default)");
-        CHECK(!notedSince("from last time", 0), "nothing restored, so no notification");
+        CHECK(remember::enabled(), "on by default");
         tap(VK_F7); frames(10);
         CHECK(open("Player") && flip("God Mode"), "Player > God Mode on");
+        auto kv = simRemembered();
+        CHECK(kv["keep_god"] == "1", "God Mode written at once (%s)", kv["keep_god"].c_str());
+        CHECK(kv["keep_stamina"] == "1", "an earlier keep_ line came back and stays");
+        CHECK(kv.count("remember.ammo.No Reload") == 0 && kv.count("remember_options") == 0, "0.11.0's own lines are gone");
         CHECK(open("Movement") && selectRow("Run Speed", 60), "Player > Movement > Run Speed found");
         tap(VK_RIGHT); tap(VK_RIGHT); frames(3);
-        CHECK(flip("Freeze Player"), "Freeze Player on (never remembered)");
+        CHECK(flip("Freeze Player"), "Freeze Player on (not a remembered one)");
         back(); back();
-        CHECK(open("Spawner") && open("Vehicle Spawner") && selectRow("Placement", 60), "Spawner > Vehicle Spawner > Placement found (a dynamic page)");
-        tap(VK_RIGHT); frames(3);
-        back();
         tap(VK_F7); frames(10);
-        vfuel::infinite() = true;  // changed outside the menu (a hotkey, another feature): found by the poll
+        vfuel::infinite() = true;  // changed outside the menu: found within a second
         frames(90);
-        auto kv = simRemembered();
-        CHECK(kv["remember.player.God Mode"] == "1", "God Mode remembered (%s)", kv["remember.player.God Mode"].c_str());
-        CHECK(kv["remember.player.Run Speed"] == "1.5000", "Run Speed remembered as 1.5x (%s)", kv["remember.player.Run Speed"].c_str());
-        CHECK(kv.count("remember.player.Freeze Player") == 0, "Freeze Player not remembered");
-        CHECK(kv["remember.vehicle_spawner.Placement"] == "1|On the Road", "a list keeps its option's text (%s)", kv["remember.vehicle_spawner.Placement"].c_str());
-        CHECK(kv["remember.vehicle_options.Infinite Fuel"] == "1", "a value changed outside the menu is remembered too (%s)", kv["remember.vehicle_options.Infinite Fuel"].c_str());
-        CHECK(simRememberedCount() == 4, "only what differs from the defaults is stored: %d rows", simRememberedCount());
+        kv = simRemembered();
+        CHECK(kv["keep_run_speed"] == "1.5000", "Run Speed written as 1.5x (%s)", kv["keep_run_speed"].c_str());
+        CHECK(kv["keep_veh_infinite_fuel"] == "1", "a value changed outside the menu is written too");
         CHECK(kv.count("menu_x") && kv.count("menu_key"), "the menu's own settings are kept beside them");
-        FILE* f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); char first[128] = {0}; if (f) { fgets(first, sizeof first, f); fclose(f); }
-        CHECK(std::string(first).rfind("# Kerosene settings", 0) == 0, "settings.ini keeps its header");
-        // The next session's list has the option at another place: it must still be found by its text.
-        std::string all; f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); char line[2048];
-        while (f && fgets(line, sizeof line, f)) { std::string l(line); if (l.rfind("remember.vehicle_spawner.Placement=", 0) == 0) l = "remember.vehicle_spawner.Placement=0|On the Road\n"; all += l; }
-        if (f) fclose(f);
-        f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "w"); fputs(all.c_str(), f); fclose(f);
-    } else if (phase == 3) {
-        printf("== 0.11.0 Remember Options, session 3: switched off last time\n");
-        DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
-        frames(420);
-        CHECK(!remember::enabled(), "still off after a restart");
-        CHECK(!notedSince("from last time", 0) && simRemembered()["remember_options"] == "0", "nothing restored, and it stays off");
-        tap(VK_F7); frames(10);
-        CHECK(open("Player") && flip("God Mode"), "God Mode on while it's off");
-        frames(90);
-        CHECK(simRememberedCount() == 0, "not remembered while it's off");
-    } else {
-        printf("== 0.11.0 Remember Options, session 2: what comes back\n");
+    } else if (phase == 2) {
+        printf("== Remember My Options, session 2: they come back at once\n");
         DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
         frames(60);
-        CHECK(remember::enabled() && remember::count() == 4, "on, 4 remembered options read (%d)", remember::count());
-        CHECK(!vfuel::infinite() && countCalls("SET_ENTITY_INVINCIBLE") == 0, "nothing restored in the first second: it waits for the player to be in control");
-        const double t0 = g_simTime;
-        frames(360);
-        CHECK(notedSince("Restored 4 options from last time (Settings > Remember Options)", 0), "4 options restored, notified with where to change it");
-        { int logged = 0; for (auto& l : g_logs) logged += l.find("remember: player.God Mode = 1") != std::string::npos; CHECK(logged == 1, "each restored option is logged"); }
-        CHECK(simCalledWith("SET_ENTITY_INVINCIBLE", PLAYER, 1, t0), "God Mode is on again (its change code ran)");
-        CHECK(vfuel::infinite(), "Infinite Fuel is on again");
+        CHECK(vfuel::infinite(), "Infinite Fuel is on in the first second");
+        CHECK(simCalledWith("SET_ENTITY_INVINCIBLE", PLAYER, 1, 0), "God Mode is on in the first second");
         CHECK(!simCalledWith("FREEZE_ENTITY_POSITION", PLAYER, 1, 0), "Freeze Player didn't come back");
-        frames(90);
-        auto kv = simRemembered();
-        CHECK(kv["remember.vehicle_spawner.Placement"] == "1|On the Road", "the list option was found by its text, not its old index (%s)", kv["remember.vehicle_spawner.Placement"].c_str());
-        CHECK(kv["remember.player.Run Speed"] == "1.5000", "Run Speed still 1.5x");
         tap(VK_F7); frames(10);
-        CHECK(open("Player") && flip("God Mode"), "God Mode switched off in the menu");
+        CHECK(open("Player") && flip("God Mode"), "God Mode switched off");
         back();
-        frames(90);
-        kv = simRemembered();
-        CHECK(kv.count("remember.player.God Mode") == 0 && simRememberedCount() == 3, "back at its default, it leaves settings.ini (%d left)", simRememberedCount());
-        CHECK(open("Settings") && selectRow("Forget Remembered Options", 60), "Settings > Forget Remembered Options found");
-        tap(VK_RETURN); frames(90);
-        kv = simRemembered();
-        CHECK(simRememberedCount() == 0 && remember::count() == 0 && kv["remember_options"] == "1", "forgotten: nothing remembered, still on");
-        CHECK(vfuel::infinite(), "what's on now stays on until the game closes");
-        CHECK(flip("Remember Options"), "Remember Options switched off");
-        frames(10);
-        CHECK(!remember::enabled() && simRemembered()["remember_options"] == "0", "off is kept in settings.ini (remember_options=0)");
-        back(); tap(VK_F7); frames(10);
-        vfuel::infinite() = false; frames(90);
-        vfuel::infinite() = true; frames(90);
-        CHECK(simRememberedCount() == 0, "a row set back to what it was when forgotten isn't stored");
+        auto kv = simRemembered();
+        CHECK(kv["keep_god"] == "0" && kv["keep_run_speed"] == "1.5000", "only God Mode changed in settings.ini");
+        CHECK(open("Settings") && flip("Remember My Options"), "Remember My Options switched off");
+        CHECK(simRemembered()["remember_toggles"] == "0", "off is kept (remember_toggles=0)");
+    } else {
+        printf("== Remember My Options, session 3: switched off last time\n");
+        DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
+        frames(420);
+        CHECK(!remember::enabled() && !vfuel::infinite(), "still off, and nothing came back");
     }
     printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;

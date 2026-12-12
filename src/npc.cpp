@@ -150,7 +150,7 @@ int buildMenu() {
             g_sel = e;
             util::notify("Selected %s", selName().c_str());
         })
-        .toggle("3D Selection Marker", &g_marker, "Floating marker above the selected ped, with its name and distance.")
+        .toggle("3D Selection Marker", &g_marker, "Floating marker above the selected ped, with its name and distance.").keep("selection_marker")
         .info("Selected", "The ped your commands go to.", [] { return selName(); })
         .link("Actions", actionsM, "Freeze, clone, delete or bring the selected ped, go to it or play as it, give it weapons, "
               "change its outfit.")

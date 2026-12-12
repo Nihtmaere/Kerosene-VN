@@ -16,11 +16,17 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
   noclip, Page Down First Person; jaxe's own F5 to F11 can't be hotkeys.
 - **Player > Unlocks** (EXP, game build 1.0.2.1): vehicle parts (underglow, wheels...), weapons and clothes the game keeps for
   challenges, races and the story, unlocked in the shops through the game's own unlock routine, the way a save's load does it.
-  Challenges aren't completed, and story unlocks are left alone. Not yet tried in game.
+  Challenges aren't completed, and story unlocks are left alone. Rewritten after a first version changed nothing in the shops;
+  not yet tried in game since.
 - **Fixed: the game froze twice a second, or ran at 2 fps, after Wear Their Look**, in every later session too, even with the look
   off. Reading what Jason or Lucia wear asked Windows about the game's memory in a way that takes about 3 ms each time.
-- The fork's Remember My Options is gone: 0.11.0's Remember Options covers it, and every other row. Old keep_* lines in
-  settings.ini are ignored, so switch your options on once more.
+- **Remember My Options is back, in place of 0.11.0's Remember Options** (Settings, on by default), which lost options or brought
+  them back wrong. The cheats you switch on are written to settings.ini at once (`keep_*`) and come back as soon as the menu is
+  ready, without the 5 s wait and without running their change code. The fork's earlier list, plus Fast Health Regeneration,
+  Super Jump with its height and direction, Unlimited Nitrous, the Unlocks, 3D Selection Marker, Show Rejected Models, Spawn
+  Inside, Despawn Previous, the cash amounts, and the Criminal Profile and Relationship locks (these go on 5 s after you're in
+  the story). Anything else starts as usual. Earlier `keep_*` lines work again; 0.11.0's `remember.*` lines are removed. Not yet
+  tried in game.
 - GitHub Actions builds Kerosene.asi, with its data folder, on every push to main or a vn-* branch (artifact Kerosene-asi).
 
 ## 0.11.0-alpha (2026-12-11)

@@ -37,10 +37,8 @@ marked **N/A**, and say what to use instead.
 - Hotkeys on a controller (0.11.0): a combo with the d-pad, A or B (the buttons that work the menu) runs only with the menu
   closed; RB + d-pad right can't be picked (ViceMenu's key); - can't be a hotkey (it's Back). Checked in the simulator,
   not yet in game.
-- Remember Options (0.11.0): never brings back what shouldn't switch on by itself at a start (Noclip, Freecam, Ghost
-  Observer, Freeze Player, Freeze Traffic & Peds, Riot Mode, Keep Area Clear, Stay Undressed, the clock and game speed,
-  Clean Recording Mode), nor your game's own progress (Criminal Profile, Relationship) or the Heat switches. Options come
-  back once you've been in control for 5 s. The 0.11.0 menu reorganization keeps every remembered option's key.
+- Remember My Options (Kerosene-VN): brings back only the options marked for it (CHANGELOG.md lists them). Everything else
+  starts as usual. The Criminal Profile and Relationship locks hold what the loaded save has, not the value locked before.
 - Update check (0.11.0): it needs the internet once a start; offline, behind a firewall that blocks Kerosene, or with
   both servers down, the version just keeps its usual colour (ViceHook.log's `updates:` line says what happened). It
   reads the latest *release*, so a release that's only a draft or a pre-release on the servers isn't offered.

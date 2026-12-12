@@ -179,6 +179,13 @@ void tick(double now) {
 
 int buildMenu() {
     const int id = ui::create("Relationship", "relationship");
+    remember::keepLater("lock_relationship", &g_lock, [] {  // Remember My Options: on again on what the loaded save has
+        const float v = supported() ? value() : -1.f;
+        if (!std::isfinite(v) || v < 0.f) return false;
+        g_locked = int(std::lround(v));
+        g_lock = true;
+        return true;
+    });
     ui::get(id).rebuild = [](ui::Menu& m) {
         const bool ok = supported();
         if (!g_lock && readable()) {  // the number starts on the value the game has now

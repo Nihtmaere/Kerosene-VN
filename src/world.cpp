@@ -320,7 +320,7 @@ int buildWorld(int timeM) {
         .exp()
         .toggle("No Random Police", &g_noCops,
                 "No ambient police are created (patrols). Police sent after a wanted level still come.",
-                [] { PED::SET_CREATE_RANDOM_COPS(g_noCops ? FALSE : TRUE); })
+                [] { PED::SET_CREATE_RANDOM_COPS(g_noCops ? FALSE : TRUE); }).keep("no_random_police")
         .exp();
     ui::get(id)
         .link("Time & Weather", timeM, "Slow motion, the time of day, every weather type of the game, rain, wind and snow.")

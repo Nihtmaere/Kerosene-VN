@@ -1,10 +1,10 @@
 # Kerosene v0.11.0-alpha
 
-> **Kerosene-VN** is a personal fork of [Kerosene](https://github.com/ACDevkit/Kerosene) 0.11.0-alpha by ACDevkit, with three changes:
+> **Kerosene-VN** is a personal fork of [Kerosene](https://github.com/ACDevkit/Kerosene) 0.11.0-alpha by ACDevkit, with these changes:
 > **Add BuckMe pays in through the game's own transaction** (realKarasu's pull request [#98](https://github.com/ACDevkit/Kerosene/pull/98);
 > Lock and Set BuckMe stay off), and **jaxe is recognised**, with keys of its own (F12 opens the menu), and
-> **Player > Unlocks** opens the parts, weapons and clothes locked behind challenges (experimental). Everything else is Kerosene as
-> released. Builds come from GitHub Actions (artifact `Kerosene-asi`). MIT, as Kerosene.
+> **Player > Unlocks** opens the parts, weapons and clothes locked behind challenges (experimental), and **Remember My Options**
+> (the cheats you switch on come back as soon as the game starts) replaces Remember Options. Everything else is Kerosene as released. Builds come from GitHub Actions (artifact `Kerosene-asi`). MIT, as Kerosene.
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/eb4a60bf-39e7-4843-a749-6da4acd803c0" alt="Kerosene.gg" width="55%">
@@ -45,7 +45,7 @@ and the menu in eight languages.**
   pieces are named and in the right lists, plus Extra Pieces and Jason's and Lucia's mission looks.
 - **Key Bindings:** any key, a combination like Alt+E or two pad buttons run any menu row with the menu closed. Every
   hotkey can be a pad combo, and ViceHook's Reload Plugins can leave Insert.
-- **Remember Options:** your switches, numbers and lists come back every time you play.
+- **Remember My Options:** the cheats you switch on come back every time you play.
 - **Player:** Heat (end the police search after a chase), Fast Health Regeneration, Armour Vest, Super Jump up to 50 m.
 - **Vehicles:** Auto Drive to the waypoint or any place, Grip, Vehicle Jump, a Police Siren on any car or bike.
 - **Languages:** French, German, Latin American Spanish, Brazilian Portuguese, Russian and Turkish join English and
@@ -92,7 +92,7 @@ folder. Linux: a user runs it on larp under Wine/Proton (install into larp's fol
 - **World:** time and every weather type, Clear Area, Reveal Map, traffic and ped density, riots, gravity
 - **Director tools:** freecam, Ghost Observer, Clean Recording Mode, slow motion, speedometer, ESP and minimap blips,
   1,424 animations, NPC Inspector
-- **Menu:** Remember Options, Key Bindings, hotkeys on keyboard or pad, 8 languages, custom themes, addons
+- **Menu:** Remember My Options, Key Bindings, hotkeys on keyboard or pad, 8 languages, custom themes, addons
 
 Every feature, with its status, is in [docs/FEATURES.md](docs/FEATURES.md).
 

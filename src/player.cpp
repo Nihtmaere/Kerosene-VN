@@ -849,7 +849,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
     const int unlocksM = unlocks::buildMenu();
     ui::get(id)
         .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
-                changed(&State::god))
+                changed(&State::god)).keep("god")
         .action("Heal & Restore Vitals", "Full health and all six vitals (armour too, while you wear a vest).", [] { heal(); util::notify("Healed"); })
         .link("Wanted Level", wantedM, "Clear it, set it from 0 to 6 stars, lock it, Never Wanted, the police ignoring you, or "
               "clear the heat.")
@@ -872,7 +872,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
     // ---- Health & Abilities ----
     ui::get(abilitiesM)
         .toggle("Fast Health Regeneration", &S.regen, "Your health refills by itself, fast: 1.5 s after the last hit, from empty to "
-                "full in about 13 s. Never while you're down.")
+                "full in about 13 s. Never while you're down.").keep("health_regen")
         .markNew("0.11.0")
         .action("Armour Vest", "Gives you armour and fills it, whoever you are: the game's armour profile first, then if that "
                 "isn't enough a Body Armor vest (Jason or Lucia through their wardrobe, anyone else on their look). Already "
@@ -880,32 +880,32 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
         .markNew("0.11.0")
         .info("Armour", "Your armour now, and the most it holds: \"none\" without armour.", armourText)
         .markNew("0.11.0")
-        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll))
-        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
+        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit, explosions included.", changed(&State::noRagdoll)).keep("no_ragdoll")
+        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.").keep("stamina")
         .toggle("Unlimited Focus", &S.focus, "The Focus meter (the bar behind slow motion while you aim) never runs out: it's topped "
                 "up four times a second, so slow motion lasts as long as you aim. For whoever you control, while their Focus is on "
-                "(the story unlocks it).")
+                "(the story unlocks it).").keep("focus")
         .action("Refill Focus", "Fills the Focus meter now. Value: the meter as the game counts it (13 is full at Focus level 1; "
                 "off: this character's Focus is off).", [] {
             util::notify(refillFocus() ? "Focus refilled" : "No Focus to refill: this character's Focus is off");
         })
         .val(focusText)
         .toggle("Invisible", &S.invisible, "Hides your character.", changed(&State::invisible))
-        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore));
+        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore)).keep("everyone_ignore");
     // ---- Movement ----
     noclip::toggleRow(ui::get(movementM));
     ui::get(movementM)
         .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "How fast you walk, run and sprint on foot, up to 5x (2x is a fast sprint, 5x keeps up with traffic). You're pushed along the way you're moving while you're on the ground; a jump keeps your speed but never adds to it.",
-              [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
+              [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); }).keep("run_speed")
         .toggle("Super Jump", &S.superJump, "Your jumps go up to the height below, and you keep your run. You can't be hurt or "
-                "knocked down from the take-off until a second after landing, and you land on your feet.", changed(&State::superJump))
+                "knocked down from the take-off until a second after landing, and you land on your feet.", changed(&State::superJump)).keep("super_jump")
         .markNew("0.11.0")
         .real("Jump Height", &S.jumpHeight, 2.0f, 50.0f, 1.0f, "%.0f m", "How high a super jump goes, in metres (a normal jump is "
               "under 1 m; 10 m clears a house). Up to about 20 m you get close to it; higher, the game cuts the climb near the "
-              "top (50 m reaches about 38 m).")
+              "top (50 m reaches about 38 m).").keep("jump_height")
         .markNew("0.11.0")
         .toggle("Jump Forward (45\xC2\xB0)", &S.jumpForward, "Super jumps leave at 45 degrees, the way you're running (or facing): "
-                "as fast forward as up. You land about four times the jump height away (15 m: about 60 m).")
+                "as fast forward as up. You land about four times the jump height away (15 m: about 60 m).").keep("jump_forward")
         .markNew("0.11.0")
         .toggle("Freeze Player", &S.freeze, "Locks your character in place.", changed(&State::freeze))
         .noSave();  // never frozen by itself at a game start (Remember Options)
@@ -939,8 +939,8 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
     ui::get(wantedM)
         .info("Wanted Level", "Your wanted level now.", wantedText)
         .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars. Wins over Lock Wanted Level.",
-                changed(&State::neverWanted))
-        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore))
+                changed(&State::neverWanted)).keep("never_wanted")
+        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore)).keep("police_ignore")
         .rememberUnder("player")  // on the Player page before 0.11.0: its remembered value comes back here
         .action("Clear Wanted Level", "Clears your current wanted level (and puts the usual 5-star cap back after 6 stars). During "
                 "a chase the police may still have the crime and come back at a lower level: Never Wanted ends it for good.", [] {
@@ -985,7 +985,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
     ui::get(cashM)
         .info("Cash", "The cash of the character you control, as the game's inventory reports it, refreshed twice a second ($0 when "
               "the wallet is empty, no wallet for an NPC without one of its own). Add Cash and Set Cash below change it.", cashText).exp()
-        .list("Cash Amount", &g_cashIdx, cashLabels(), "The amount Add Cash adds, or Set Cash sets your wallet to. GTA VI caps pocket cash at $20,000 per character: above that, shops reject your purchases.").exp();
+        .list("Cash Amount", &g_cashIdx, cashLabels(), "The amount Add Cash adds, or Set Cash sets your wallet to. GTA VI caps pocket cash at $20,000 per character: above that, shops reject your purchases.").keep("cash_amount").exp();
     {
         std::string why;
         const bool ok = wallet::supported(&why);
@@ -1018,7 +1018,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
         const bool buckOk = wallet::bankCreditSupported(&buckWhy);
         ui::get(cashM)
             .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. n/a while it can't be read.", buckText).exp()
-            .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
+            .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").keep("buckme_amount").exp()
             .action("Add BuckMe", buckOk ? i18n::tr("Pays the BuckMe Amount into your BuckMe account.") + " " +
                                            i18n::tr("The game books it like a deposit, so you can spend it. The account has a limit, which grows with the story. "
                                                     "The game's bank screens catch up when you open them. Works on game build 1.0.2.1 only.")
