@@ -716,7 +716,7 @@ const int kAutoNerr[] = {VK_F5, VK_F8, VK_HOME, VK_F11, VK_F12, 0, 0, 0, 0, 0, 0
 // F10 (its menu), F3 (its performance panel), F5 (force on-foot), F6 (mouse capture), F7 (first person), F8 (vehicle
 // camera auto-center) and F12 (screenshots); F9 it leaves to PresentMon.
 const int kAutoMiniXS[] = {VK_F4, VK_F2, VK_HOME, VK_F11, VK_END, 0, 0, 0, 0, 0, 0};
-// jaxe (Kerosene-VN; git.gtahub.st/MrEikka/jaxe, 2026.12.10.2): a fork of larp with larp's F6 to F10, its other mod menu on F5
+// jaxe (Octane; git.gtahub.st/MrEikka/jaxe, 2026.12.10.2): a fork of larp with larp's F6 to F10, its other mod menu on F5
 // and its native mouse on F11. The menu is F12, as in the Kerosene jaxe itself ships and as its launcher says.
 const int kAutoJaxe[] = {VK_F12, VK_HOME, VK_END, VK_PRIOR, VK_NEXT, 0, 0, 0, 0, 0, 0};
 // Vodka (skuza's fork of larp) uses F5 (force on-foot), F6 (cursor lock), F7 (first person), F8 (vehicle camera
@@ -787,7 +787,7 @@ static bool underBandaid() {
     }();
     return detected;
 }
-// jaxe (Kerosene-VN): a fork of larp for AMD cards, bin\jaxe.exe in its own folder, its mods in mods\ beside bin.
+// jaxe (Octane): a fork of larp for AMD cards, bin\jaxe.exe in its own folder, its mods in mods\ beside bin.
 static bool underJaxe() {
     static const bool detected = [] {
         std::wstring folder, name;
@@ -2343,11 +2343,11 @@ void drawMenu() {
                                         th::TextFooter - 0.001f, 0x00000090, 2);  // a shadow, so the colour reads on any banner
         text("v" OCTANE_VERSION, x + w - PX(12), y + th::BannerH - PY(17), th::TextFooter - 0.001f, verCol, 2);
     }
-    // Where Octane comes from, bottom left opposite the version, on every theme (show_site=0 in a theme file hides it).
+    // Who makes Octane, bottom left opposite the version, on every theme (show_site=0 in a theme file hides it).
     if (g_look.site) {
         const float sx = SnapX(x + PX(12)), sy = SnapY(y + th::BannerH - PY(17)), sz = th::TextFooter - 0.001f;
-        text("Based on Kerosene", sx + PX(1), sy + PY(1), sz, 0x00000090, 0);  // a shadow, so it reads on any banner
-        text("Based on Kerosene", sx, sy, sz, WithA(th::TextDim, 0xC0), 0);
+        text("made by Nihtmaere", sx + PX(1), sy + PY(1), sz, 0x00000090, 0);  // a shadow, so it reads on any banner
+        text("made by Nihtmaere", sx, sy, sz, WithA(th::TextDim, 0xC0), 0);
     }
     if (holiday) xmas::lights(x, y, w, th::BannerH, xt);
     if (fancySnow) xmas::snowfall(x, y, w, th::BannerH, xt, true);

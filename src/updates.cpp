@@ -177,8 +177,8 @@ HMODULE g_self = nullptr;
 DWORD WINAPI worker(void*) {
     struct Source { const wchar_t* host; const wchar_t* path; const char* name; bool redirect; };
     static const Source kSources[] = {  // Octane's own repository: if it is renamed, change it here (redirects aren't followed)
-        {L"api.github.com", L"/repos/Nihtmaere/Kerosene-VN/releases/latest", "GitHub", false},
-        {L"github.com", L"/Nihtmaere/Kerosene-VN/releases/latest", "GitHub (release page)", true},
+        {L"api.github.com", L"/repos/Nihtmaere/Octane/releases/latest", "GitHub", false},
+        {L"github.com", L"/Nihtmaere/Octane/releases/latest", "GitHub (release page)", true},
     };
     for (const Source& src : kSources) {
         Answer a;

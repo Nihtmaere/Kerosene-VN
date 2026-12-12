@@ -202,7 +202,7 @@ struct PaintItem { uint32_t item = 0, slot = 0; uint8_t r = 0, g = 0, b = 0; };
 const std::vector<PaintItem>& paints();
 const PaintItem* nearestPaint(uint32_t slotHash, int r, int g, int b);  // the closest colour for that slot, or null
 }  // namespace vmods
-// Unlocks (unlocks.cpp, Kerosene-VN): challenge, race and story rewards unlocked for the shops. UI fiber only.
+// Unlocks (unlocks.cpp, Octane): challenge, race and story rewards unlocked for the shops. UI fiber only.
 namespace unlocks {
 int buildMenu();
 void tick(double now);
@@ -555,7 +555,7 @@ int inventoryOf(const Ped& p);                                        // -1: not
 // keepStory false: an outfit the game holds for them (a mission outfit, or one it composed while they wore someone's look)
 // is cleared first (kept for Restore Story Outfit), so the game's next dressing is the wardrobe too.
 bool dressFromWardrobe(bool keepStory = true);
-std::vector<uint32_t> unlockableItems();  // every catalog piece but the ones the game never hands out (Kerosene-VN, Unlocks)
+std::vector<uint32_t> unlockableItems();  // every catalog piece but the ones the game never hands out (Octane, Unlocks)
 std::vector<uint32_t> wornItems();  // what the wardrobe of the lead you are says they wear (items)
 uint32_t heldOutfit();              // the outfit the game holds for the lead you are now (0 none)
 void clearHeldOutfit();             // the outfit the game holds for the lead you are cleared (kept for Restore Story Outfit)

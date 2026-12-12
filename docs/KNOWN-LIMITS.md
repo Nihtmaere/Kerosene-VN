@@ -37,7 +37,7 @@ marked **N/A**, and say what to use instead.
 - Hotkeys on a controller (0.11.0): a combo with the d-pad, A or B (the buttons that work the menu) runs only with the menu
   closed; RB + d-pad right can't be picked (ViceMenu's key); - can't be a hotkey (it's Back). Checked in the simulator,
   not yet in game.
-- Remember My Options (Kerosene-VN): brings back only the options marked for it (CHANGELOG.md lists them). Everything else
+- Remember My Options (Octane): brings back only the options marked for it (CHANGELOG.md lists them). Everything else
   starts as usual. The Criminal Profile and Relationship locks hold what the loaded save has, not the value locked before.
 - Update check (0.11.0): it needs the internet once a start; offline, behind a firewall that blocks Kerosene, or with
   both servers down, the version just keeps its usual colour (ViceHook.log's `updates:` line says what happened). It

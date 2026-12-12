@@ -96,7 +96,7 @@ void uiMain() {
     bookmarks::load();
     locations::load();
     buildMenus();
-    remember::load();  // the remembered options get their values back (Kerosene-VN)
+    remember::load();  // the remembered options get their values back (Octane)
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();

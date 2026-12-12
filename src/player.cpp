@@ -1024,7 +1024,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
                                                     "The game's bank screens catch up when you open them. Works on game build 1.0.2.1 only.")
                                          : util::fmt("Not available: %s.", i18n::tr(buckWhy).c_str()), [] { buckChange(false); });
         if (buckOk) ui::get(cashM).exp(); else ui::get(cashM).na();
-        // Kerosene-VN: only Add BuckMe was tried in game with the real payment (#98). Set writes the account down to $1 by hand
+        // Octane: only Add BuckMe was tried in game with the real payment (#98). Set writes the account down to $1 by hand
         // first (a write like the ones that made the game refuse every payment), and Lock would pay in again and again.
         const char* buckOff = "Off in Octane: it hasn't been tried in game since BuckMe is paid in for real. Use Add BuckMe.";
         ui::get(cashM)

@@ -1,4 +1,4 @@
-// Kerosene-VN - Unlocks: what the game locks behind challenges, races and the story's rewards, unlocked for the shops.
+// Octane - Unlocks: what the game locks behind challenges, races and the story's rewards, unlocked for the shops.
 //
 // How the game does it (static analysis of game build 1.0.2.1, 2026-12-12; notes in research/unlocks/NOTES.md):
 //   g_Unlocks (0x0A922F90) -> the unlock table: +0 u32 capacity (a power of two), +4 u32 count, +8 entries of 16 bytes

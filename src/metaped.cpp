@@ -239,7 +239,7 @@ bool g_faulted = false; // a fault switches it off for the session
 std::string g_why;
 
 // Can [p, p + n) be read? One byte of each page is copied by ReadProcessMemory, which fails instead of faulting.
-// Not VirtualQuery (Kerosene-VN): that walks the rest of the region to size it, about 3 ms a call in the game's memory
+// Not VirtualQuery (Octane): that walks the rest of the region to size it, about 3 ms a call in the game's memory
 // under larp and jaxe. worn() asks some four times a piece, and Wear Their Look's guard calls it twice a second: over half
 // a second for a lead in 46 pieces, so the guard ran again every frame (1.9 fps, 2026-12-12).
 bool readable(uint64_t p, size_t n) {

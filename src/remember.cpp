@@ -1,4 +1,4 @@
-// Kerosene-VN - Remember My Options: the cheats you switch on come back at the next game start.
+// Octane - Remember My Options: the cheats you switch on come back at the next game start.
 //
 // The fork's own version, back in place of 0.11.0's Remember Options. Settings > Remember My Options (on by default).
 //   - Only rows marked for it are remembered: Menu::keep("key") on the row, or remember::keep() where the page is built

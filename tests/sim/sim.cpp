@@ -892,7 +892,7 @@ void bodyshapeTest(int& pass, int& fail, void (*frames)(int));  // bodyshape_tes
 void simTap(int vk) { tap(vk); }                // for addons_test.cpp
 void simType(const char* s) { type(s); }
 
-// ------------------------------------------------------------------ Kerosene-VN: Remember My Options (KEROSENE_SIM_REMEMBER=1, 2, 3)
+// ------------------------------------------------------------------ Octane: Remember My Options (KEROSENE_SIM_REMEMBER=1, 2, 3)
 // Three runs on one Kerosene folder, as three game sessions: options set, options back at once, the switch off.
 namespace remember { bool& enabled(); }
 namespace vfuel { bool& infinite(); }

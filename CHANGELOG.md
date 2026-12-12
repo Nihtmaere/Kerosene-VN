@@ -8,7 +8,7 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
 ## Octane 1.0.0 (based on Kerosene 0.11.0-alpha, unreleased)
 
 - **A name and look of its own: Octane.** New logo and a purple, blue and cyan theme (Settings > Appearance > Accent Color; picked
-  once, at the first start). "Based on Kerosene" shows in the banner, and About credits ACDevkit and everyone else as before.
+  once, at the first start). The readme credits Kerosene by ACDevkit, and About still names the people behind each feature.
 - **The update check asks for Octane's releases**, never Kerosene's, and update.bat no longer runs: both would have replaced
   Octane with Kerosene.
 - **Files keep Kerosene's names** (`Kerosene.asi`, the `Kerosene` folder), so launchers, addons and saved settings keep working.
@@ -33,7 +33,7 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
   Inside, Despawn Previous, the cash amounts, and the Criminal Profile and Relationship locks (these go on 5 s after you're in
   the story). Anything else starts as usual. Earlier `keep_*` lines work again; 0.11.0's `remember.*` lines are removed. Tried in
   game (under jaxe).
-- GitHub Actions builds Kerosene.asi, with its data folder, on every push to main or a vn-* branch (artifact Octane).
+- GitHub Actions builds Kerosene.asi, with its data folder, on every push to main or octane (artifact Octane).
 
 ## 0.11.0-alpha (2026-12-11)
 

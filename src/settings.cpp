@@ -583,8 +583,6 @@ int buildMenu() {
 
     ui::get(about)
         .info("Octane", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" OCTANE_VERSION); })
-        .info("Based on Kerosene", "Octane is a modified version of Kerosene by ACDevkit and the Kerosene contributors (MIT), "
-              "github.com/ACDevkit/Kerosene. Everyone credited below worked on Kerosene.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
