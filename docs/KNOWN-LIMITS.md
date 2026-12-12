@@ -51,6 +51,9 @@ marked **N/A**, and say what to use instead.
   all of it (#72 read 2.0 m/s from a kick of 3), so Kerosene reads the climb for a quarter second and adds what's
   missing, at most half a kick more: a vehicle that takes much less than half (if any does) jumps lower than asked.
   Each jump's `vjump:` line in ViceHook.log says how high it went: please send it if a jump is off.
+- Street Races (Octane 1.1.0): not yet checked in game. A checkpoint counts up to 16 m to each side of where you drove, going the
+  way you drove. There are no opponents yet. A route recorded through a teleport or a long walk is discarded.
+- Octane Dial (Octane 1.1.0): it shows speed. No native or memory location for the engine's revs is known in this build.
 - Police Siren (0.11.0, works in game, build 1.0.2.1 only): there's no siren native in this build, so it's the four siren parts of the
   police presets, put on with the game's add routine. It stays on that vehicle: there's no Remove yet, so its horn runs
   the siren from then on (spawn another for a plain horn). The first time in a session the parts are looked up (from the

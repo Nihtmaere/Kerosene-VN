@@ -17,12 +17,15 @@ const char kerosene_version_marker[] = "KEROSENE-VERSION:" KEROSENE_VERSION_STRI
 #endif
 
 namespace {
-// The menu (0.11.0 reorganized): eleven pages on one screen, in the order they're reached for. Player holds what's about
+// The menu (0.11.0 reorganized; Octane 1.1.0 added Favorites and Street Races): thirteen pages on one screen, in the
+// order they're reached for. Player holds what's about
 // you (Wardrobe, Model Changer and Animations too), Vehicle what's about the car you're in, Teleport every way to move
 // yourself, Spawner every way to make someone or something appear, World the world (Time & Weather too). Each feature
 // is in one place; Addons shows only while there's an addon.
 void buildMenus() {
     const int home = ui::create("Main Menu", "main_menu");  // id 0: where the menu opens
+    const int favoritesM = favorites::buildMenu();
+    const int racesM = race::buildMenu();
     const int wardrobeM = wardrobe::buildMenu();
     const int animsM = anims::buildMenu();
     const int modelChangerM = peds::buildMenu();
@@ -56,11 +59,16 @@ void buildMenus() {
                 "Settings > Hotkeys.")
         .noSave();  // always starts off, so a fresh game never hides the menu's notifications
     ui::get(home).rebuild = [=](ui::Menu& m) {
-        m.link("Player", playerM, "God mode, health and abilities, the wanted level and heat, movement (noclip, run speed, super "
+        m.link("Favorites", favoritesM, "The rows you use most, from any page, together here. Add a Favorite puts one in.")
+            .val([] { return favorites::count() ? util::fmt("%zu", favorites::count()) : std::string(); })
+            .link("Player", playerM, "God mode, health and abilities, the wanted level and heat, movement (noclip, run speed, super "
                "jump), your clothes, becoming anyone, animations, first person, cash, Jason and Lucia.")
             .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
             .link("Vehicle", vehicleM, "Repair and flip, Auto Drive, Vehicle Modifications (paint, presets, a police siren, nitrous), performance, "
                   "Grip, Vehicle Jump, fuel and keys, the speedometer.")
+            .link("Street Races", racesM, "Record a route by driving it, then race it against the clock: checkpoints, laps, splits and "
+                  "your best time with every vehicle.")
+            .val([] { return race::active() ? i18n::tr("On") : std::string(); })
             .link("Teleport", teleportM, "The waypoint, Undo Last Teleport, 1,400+ named places, your saved locations, coordinates.")
             .link("Spawner", spawnerM, "Vehicles, peds and bodyguards.")
             .link("World", worldM, "Time and weather, clear the area, freeze traffic, riot mode, traffic and peds, gravity, "
@@ -90,11 +98,13 @@ void uiMain() {
     srand(GetTickCount());
     settingsm::load();
     keybinds::load();
+    favorites::load();
     speedometer::load();
     visuals::load();
     models::load();
     bookmarks::load();
     locations::load();
+    race::load();
     buildMenus();
     remember::load();  // the remembered options get their values back (Octane)
 
@@ -155,6 +165,7 @@ void uiMain() {
             wardrobe::tick(now);
             teleport::tick(now);
             speedometer::tick(now);
+            race::tick(now);
             visuals::tick(now);
             peds::tick(now);
             wearlook::tick(now);  // Wear Their Look: the look put back when the game dresses Jason or Lucia again (0.11.0)
@@ -175,6 +186,7 @@ void uiMain() {
             noclip::drawHud();
             visuals::draw();
             speedometer::draw();
+            race::draw();
         }
         WAIT(0);
     }

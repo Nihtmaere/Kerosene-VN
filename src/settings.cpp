@@ -429,6 +429,7 @@ int buildMenu() {
             models::load();
             bookmarks::load();
             locations::load();
+            race::load();
             util::notify("Data files reloaded");
             addons::event(KEROSENE_EVENT_DATA_RELOADED);
         })
@@ -442,6 +443,7 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             vautodrive::reset();
+            race::reset();
             bodyshape::off();
             addons::shutdown();
             ui::close();
@@ -488,6 +490,7 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             vautodrive::reset();
+            race::reset();
             remember::changed();  // remembered options are off now too
             util::notify("All Octane effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);

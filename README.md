@@ -52,11 +52,12 @@ Kerosene, so keep only one of the two. Don't use Kerosene's updaters: they would
 - **Vehicles:** all 327 models plus 20 police and service versions, repair and performance, custom paint, nitrous,
   Police Siren, Auto Drive, Grip, Vehicle Jump, fuel and keys, no trackers
 - **Spawner:** vehicles, peds and bodyguards that follow you and fight for you
+- **Street Races:** record a route by driving it, then race the clock: checkpoints, laps, splits, best times per vehicle
 - **Teleport:** waypoint, undo, saved spots, 1,414 named places, coordinates; always lands on the ground
 - **World:** time and every weather type, Clear Area, Reveal Map, traffic and ped density, riots, gravity
 - **Director tools:** freecam, Ghost Observer, Clean Recording Mode, slow motion, speedometer, ESP and minimap blips,
   1,424 animations, NPC Inspector
-- **Menu:** Remember My Options, Key Bindings, hotkeys on keyboard or pad, 8 languages, custom themes, addons
+- **Menu:** Favorites (your most used rows on one page), Remember My Options, Key Bindings, hotkeys on keyboard or pad, 8 languages, custom themes, addons
 
 Every feature, with its status, is in [docs/FEATURES.md](docs/FEATURES.md).
 

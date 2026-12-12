@@ -5,6 +5,31 @@ Octane is based on Kerosene by ACDevkit: the entries from 0.11.0-alpha down are 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## Octane 1.1.0 (not released yet, based on Kerosene 0.11.0-alpha)
+
+**Street races, a page for your favorites and a speedometer of Octane's own.** None of it is checked in game yet.
+
+Added
+- **Street Races, on the main menu.** Record a route by driving it once: checkpoints go in every 160 m and after corners, and
+  ending where you started makes it a circuit of 1 to 20 laps. A race puts your vehicle on the start line and counts down from
+  3; then the next checkpoint shows on the road, on the map and on a strip that points to it, with the time, the lap and the gap
+  to your best run at every checkpoint. Best times are kept per vehicle and number of laps, in `Kerosene\races.txt`. Times follow
+  the game's clock, so pausing doesn't count. Leaving the vehicle, teleporting or Noclip ends the race without a time.
+- **Favorites, the first row of the main menu.** Add a Favorite puts any row of the menu on this page too, where it works as on its
+  own page; Edit Favorites removes rows and changes their order.
+- **The Octane Dial for the speedometer** (Vehicle > Speedometer > Style and Dial Size): a round gauge that lights up with your
+  speed, in the logo's colours. It's the new default style; the panel from before is Classic. It shows speed, not engine revs:
+  no way to read those is known in this game build.
+
+Changed
+- **The menu shows 13 rows at once instead of 11**, so the main menu still fits without scrolling. Themes that set their own number
+  keep it.
+- **NEW tags mark what's new in Octane**, not in the Kerosene version it's based on.
+
+Developer notes
+- `src/race_logic.h` holds the races' arithmetic without the game; `tests/race` runs on every push, before a release too.
+- The new texts are in English only for now, in every language.
+
 ## Octane 1.0.0 (2026-12-12, based on Kerosene 0.11.0-alpha)
 
 - **A name and look of its own: Octane.** New logo and a purple, blue and cyan theme (Settings > Appearance > Accent Color; picked

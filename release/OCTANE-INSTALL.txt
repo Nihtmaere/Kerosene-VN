@@ -1,4 +1,4 @@
-OCTANE 1.0.0
+OCTANE 1.1.0
 A story-mode menu for GTA VI, made by Nihtmaere. Based on Kerosene by ACDevkit (MIT).
 https://github.com/Nihtmaere/Octane
 
@@ -21,7 +21,7 @@ INSTALL (close the game first, and keep a copy of your saves)
    Don't run Kerosene's update.bat afterwards: it would put Kerosene back.
 
  The files keep Kerosene's names on purpose: launchers, addons and saved settings look for them. Octane replaces
- Kerosene, so keep only one of the two. Your settings, outfits and bookmarks are kept.
+ Kerosene, so keep only one of the two. Your settings, outfits, bookmarks and races are kept.
 
 
 OPEN THE MENU

@@ -112,21 +112,8 @@ void save() {
     settingsm::save();  // rewrites the file with its full header, keeping the keybind.* keys (it keeps keys it doesn't own)
 }
 
-// The page and row of a binding now: (page id, row index), or (-1, -1). Pages that build their rows when opened are
-// built first, so the row is current (and there at all).
-std::pair<int, int> locate(const Binding& b) {
-    for (int pass = 0; pass < 2; ++pass) {
-        for (int id = 0; id < ui::menuCount(); ++id) {
-            ui::Menu& m = ui::get(id);
-            if (ui::pageName(id) != b.page && m.title != b.page) continue;
-            if (bool(m.rebuild) != (pass == 1)) continue;
-            if (pass == 1) ui::rebuildMenu(id);
-            for (size_t i = 0; i < m.items.size(); ++i)
-                if (m.items[i].key == b.row) return {id, int(i)};
-        }
-    }
-    return {-1, -1};
-}
+// The page and row of a binding now: findRow(), below.
+std::pair<int, int> locate(const Binding& b) { return findRow(b.page, b.row); }
 
 // A key a binding can't use: the emulator's or ViceHook's (reservedKey), a hotkey's (with any modifiers: the hotkey would
 // run too), another binding's with the same modifiers (`except`: the one being changed), or W, A, S or D alone (you walk
@@ -236,6 +223,22 @@ void startAdd() {
 
 bool inVehicle() { return game::vehicle().valid(); }
 }  // namespace
+
+// A row by its page's name and its English label, as it is now (Favorites finds its rows with it too): (page id, row
+// index), or (-1, -1). Pages that build their rows when opened are built first, so the row is current (and there at all).
+std::pair<int, int> findRow(const std::string& page, const std::string& row) {
+    for (int pass = 0; pass < 2; ++pass) {
+        for (int id = 0; id < ui::menuCount(); ++id) {
+            ui::Menu& m = ui::get(id);
+            if (ui::pageName(id) != page && m.title != page) continue;
+            if (bool(m.rebuild) != (pass == 1)) continue;
+            if (pass == 1) ui::rebuildMenu(id);
+            for (size_t i = 0; i < m.items.size(); ++i)
+                if (m.items[i].key == row) return {id, int(i)};
+        }
+    }
+    return {-1, -1};
+}
 
 bool keyUsed(int vk, int mods, std::string* who) {
     if (vk <= 0) return false;

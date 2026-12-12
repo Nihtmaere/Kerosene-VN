@@ -211,6 +211,7 @@ struct Item {
 
 struct Menu {
     std::string title;
+    std::string madeAs;     // the title it was created with: a page whose rebuild() changes it shows one picked thing (Octane)
     std::string image;      // Pricedown title image name (Kerosene\titles\<image>.png), optional
     int tex = -2;
     std::vector<Item> items;
@@ -293,6 +294,8 @@ float PY(float py);
 float winAspect();  // width / height
 void rect(float x, float y, float w, float h, uint32_t rgba);
 void text(const std::string& s, float x, float cy, float size, uint32_t rgba, int align);
+int loadImage(const std::string& file);  // a picture in the Kerosene folder ("dial\\face.png"): its id, -1 if it isn't there. Once
+void image(int id, float x, float y, float w, float h, float opacity);
 uint32_t accent();
 uint32_t accent2();
 
@@ -364,7 +367,14 @@ constexpr int kCaptureClear = 0x20000;
 void captureAnyKey(std::function<void(int)> done);
 std::string bindKeyName(int vk);              // "E", "Space", "F6"; "" for a key a binding can't use
 int bindKeyFromName(const std::string& name); // bindKeyName's inverse (also 0x45); 0 if unknown
-void pickRow(std::function<void(int, int)> done);
+// What a pick says (Octane: Favorites picks rows too): the footer's words, and the notification when the menu is closed.
+struct PickText {
+    const char* enter = "Enter: Bind This Row";
+    const char* a = "A: Bind This Row";
+    const char* link = "Bind This Page";
+    const char* cancelled = "Key binding cancelled";
+};
+void pickRow(std::function<void(int, int)> done, const PickText& text = PickText());
 bool pickingRow();
 void cancelPick();
 bool runnable(const Item& it);
@@ -415,7 +425,7 @@ std::string nameOf(uint64_t key);  // model name if it's in the lists, else "0x.
 }  // namespace peds
 // Speedometer: the speed of the vehicle you're in, on screen (speedometer.cpp).
 namespace speedometer {
-void load();       // settings.ini: speedo_on, speedo_units, speedo_pos
+void load();       // settings.ini: speedo_on, speedo_units, speedo_pos, speedo_style, speedo_size
 int buildMenu();   // linked from Vehicle
 void tick(double now);
 void draw();

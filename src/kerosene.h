@@ -23,6 +23,8 @@
 //   locations.cpp  1,400+ named places to teleport to (locations.txt)
 //   bodyguards.cpp Bodyguards (on the engine: core.h + engine.h, no hook code)
 //   speedometer.cpp Speedometer (on the engine)
+//   race.cpp       Street Races (race_logic.h: its arithmetic, checked by tests/race)
+//   favorites.cpp  Favorites: rows of any page on one page
 //   visuals.cpp    Visuals: ESP, waypoint marker, crosshair, radar, info panel (on the engine)
 //   engine_vicehook.cpp  engine.h on ViceHook; builds/ holds per-build numbers (see ENGINE.md)
 //   settings.cpp   Menu settings, diagnostics, about
@@ -492,7 +494,23 @@ void tick(double now);    // after ui::tick: this frame's keys and pad
 // For the hotkeys and ViceHook's reload key, which can't share a key with a binding.
 bool keyUsed(int vk, int mods, std::string* who);
 bool padUsed(int combo, std::string* who);
+std::pair<int, int> findRow(const std::string& page, const std::string& row);  // page id and row index, or -1, -1
 }  // namespace keybinds
+// Favorites (favorites.cpp, Octane 1.1.0): rows of any page together on one page. UI fiber.
+namespace favorites {
+void load();       // settings.ini: favorite.N
+int buildMenu();   // the main menu's first row
+size_t count();
+}  // namespace favorites
+// Street Races (race.cpp, Octane 1.1.0): record a route by driving it, then race the clock over it. UI fiber.
+namespace race {
+void load();       // races.txt
+int buildMenu();
+void tick(double now);
+void draw();
+void reset();      // Turn Everything Off, Unload
+bool active();     // recording or racing
+}  // namespace race
 // Remember Options (remember.cpp, 0.11.0, from Gamen0ut's #59): the menu's values kept in settings.ini and restored at the
 // next start. UI fiber.
 // The update check (updates.cpp, 0.11.0): the latest release's tag from git.kerosene.gg, else GitHub, once a start on

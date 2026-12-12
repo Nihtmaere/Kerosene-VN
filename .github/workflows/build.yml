@@ -43,9 +43,16 @@ jobs:
           name: Octane
           path: out/
 
+  # The arithmetic of Street Races (checkpoints, times, races.txt) needs no game: run it.
+  race-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -I src tests/race/race_test.cpp -o race_test && ./race_test
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, race-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write  # to create the release

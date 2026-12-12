@@ -72,7 +72,7 @@ KEROSENE_THEME_COLORS(X)
 #define X(v, d, k) float v = d;
 KEROSENE_THEME_SIZES(X)
 #undef X
-int MaxVisible = 11;
+int MaxVisible = 13;
 constexpr float SliderBoxW = 0.076f, ListBoxW = 0.104f;
 constexpr float TitleAspect = 1024.0f / 128.0f;   // Kerosene\titles\*.png canvas
 // Segoe UI (ViceHook's overlay font): baseline 1.079 em below the box top, cap height 0.70 em.
@@ -185,7 +185,7 @@ void applyTheme() {
     KEROSENE_THEME_COLORS(X)
     KEROSENE_THEME_SIZES(X)
 #undef X
-    th::MaxVisible = 11;
+    th::MaxVisible = 13;
     g_look = ThemeLook{};
     g_appliedFile.clear();
     g_applied = idx;
@@ -371,6 +371,7 @@ void clampScroll(Frame& f, int n) {
 int create(const char* title, const char* image) {
     g_menus.emplace_back();
     g_menus.back().title = title ? title : "";
+    g_menus.back().madeAs = g_menus.back().title;
     g_menus.back().image = image ? image : "";
     return int(g_menus.size() - 1);
 }
@@ -470,8 +471,8 @@ double g_pageNewAt = -1;
 constexpr double kNewDwell = 0.6;
 
 std::string versionNow() {
-    const std::string v = KEROSENE_VERSION_STRING;
-    return v.substr(0, v.find('-'));  // "0.11.0"
+    const std::string v = OCTANE_NEW_VERSION;
+    return v.substr(0, v.find('-'));  // "1.1.0"
 }
 bool thisVersion(const char* v) { return v && versionNow() == v; }
 uint32_t fnv32(const std::string& s) {
@@ -622,14 +623,15 @@ void open() {
     g_snap = true;
 }
 namespace {
-std::function<void(int, int)> g_pick;  // pickRow (Key Bindings): the next Enter / A on a row picks it instead of running it
+std::function<void(int, int)> g_pick;  // pickRow (Key Bindings, Favorites): the next Enter / A on a row picks it instead of running it
+PickText g_pickText;                   // its words in the footer, and what closing the menu says
 }  // namespace
 void close() {
     g_open = false;
     g_blockLinger = true;
     if (g_pick) {
         g_pick = nullptr;
-        util::notify("Key binding cancelled");
+        util::notify(g_pickText.cancelled);
     }
 }
 bool isOpen() { return g_open; }
@@ -1034,7 +1036,10 @@ int bindKeyFromName(const std::string& name) {
     return 0;
 }
 
-void pickRow(std::function<void(int, int)> done) { g_pick = std::move(done); }
+void pickRow(std::function<void(int, int)> done, const PickText& text) {
+    g_pick = std::move(done);
+    g_pickText = text;
+}
 bool pickingRow() { return bool(g_pick); }
 void cancelPick() { g_pick = nullptr; }
 
@@ -1750,6 +1755,11 @@ void draw(const std::string& s, float x, float cy, float capH, Set set, float op
 }
 }  // namespace pd
 }  // namespace
+
+int loadImage(const std::string& file) { return loadTexture(file); }
+void image(int id, float x, float y, float w, float h, float opacity) {
+    if (id >= 0 && opacity > 0.f) drawImage(id, x, y, w, h, opacity * g_alpha);
+}
 
 // ---------------------------------------------------------------------------------------------
 //  Item behaviour
@@ -2494,7 +2504,7 @@ void drawMenu() {
         bool adj = cur && cur->adjustable();
         const bool pickLink = g_pick && cur && cur->type == Type::Link;  // Key Bindings: Right binds the page
         const bool alternate = cur && (bool(cur->onRight) || pickLink);
-        const std::string rightHint = pickLink ? std::string("Bind This Page") : cur ? cur->rightHint : std::string();
+        const std::string rightHint = pickLink ? std::string(g_pickText.link) : cur ? cur->rightHint : std::string();
         bool page = !adj && !alternate && n > th::MaxVisible;
         float fh = th::FooterRowH;
         rect(x, y, w, fh * 2.f + PY(4), th::FooterBg);
@@ -2505,7 +2515,7 @@ void drawMenu() {
             footerCell(i18n::tr("Up/Down: Navigate").c_str(), x, w * 0.5f, r1, true);
             footerCell((alternate ? i18n::tr("Right") + ": " + i18n::tr(rightHint) : i18n::tr(page ? "Left/Right: Page" : "Left/Right: Adjust")).c_str(),
                        x + w * 0.5f, w * 0.5f, r1, adj || page || alternate);
-            footerCell(i18n::tr(g_pick ? "Enter: Bind This Row" : "Enter: Select").c_str(), x, w / 3.f, r2, true);
+            footerCell(i18n::tr(g_pick ? g_pickText.enter : "Enter: Select").c_str(), x, w / 3.f, r2, true);
             footerCell(i18n::tr("Backspace / -: Back").c_str(), x + w / 3.f, w / 3.f, r2, true);
             footerCell((keyName(hotkey(Hotkey::Menu)) + ": " + i18n::tr("Close")).c_str(), x + w * 2.f / 3.f, w / 3.f, r2, true);
         } else {
@@ -2523,7 +2533,7 @@ void drawMenu() {
             const char* sel = fam == 1 ? "\xE2\x9C\x95" : fam == 2 ? "B" : "A";   // cross (U+2715)
             const char* back = fam == 1 ? "\xE2\x97\x8B" : fam == 2 ? "A" : "B";  // circle (U+25CB)
             const char* shoulder = fam == 1 ? "R1" : fam == 2 ? "R" : "RB";
-            footerCell(relabel(i18n::tr(g_pick ? "A: Bind This Row" : "A: Select"), "A", sel).c_str(), x, w / 3.f, r2, true);
+            footerCell(relabel(i18n::tr(g_pick ? g_pickText.a : "A: Select"), "A", sel).c_str(), x, w / 3.f, r2, true);
             footerCell(relabel(i18n::tr("B: Back"), "B", back).c_str(), x + w / 3.f, w / 3.f, r2, true);
             (void)shoulder;
             std::string combo = padComboName(padCombo(Hotkey::Menu));  // in this pad's labels, without the spaces

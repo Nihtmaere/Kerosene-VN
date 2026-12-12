@@ -9,6 +9,10 @@
 // vehicle ("speedometer check"). If the game's speed ever reads 0 while the vehicle is plainly moving (a native
 // that doesn't do what it did in 1.0.2.1), the speedometer switches to the measured speed and logs it once.
 //
+// Styles (Octane 1.1.0): the Octane Dial, a gauge whose ring lights up with the speed (pictures from Kerosene\dial, made
+// by tools/gen_dial.py), and the Classic panel, also what's drawn when the pictures aren't there. The ring shows speed:
+// no way to read the engine's revs is known in this build.
+//
 // Display: lightly smoothed (0.12 s) so the digits don't flicker at a steady speed, rounded to whole units.
 // Peak: the highest smoothed speed in the current vehicle (for testing top speed changes); Reset Peak clears it.
 #include "core.h"
@@ -26,10 +30,22 @@ const float kPerMps[] = {2.2369363f, 3.6f, 1.0f};  // display units per m/s (exa
 enum Place { BOTTOM_RIGHT, BOTTOM_CENTRE, TOP_RIGHT, PLACE_COUNT };
 const char* const kPlaceNames[] = {"Bottom Right", "Bottom Centre", "Top Right"};
 
-// ---- settings (settings.ini: speedo_on, speedo_units, speedo_pos) ----
+enum Style { DIAL, CLASSIC, STYLE_COUNT };
+const char* const kStyleNames[] = {"Octane Dial", "Classic"};
+const char* const kSizeNames[] = {"Small", "Medium", "Large"};
+const float kDialSize[] = {0.17f, 0.21f, 0.26f};   // of the window's height
+const int kDialStep[] = {25, 40, 10};              // between two numbers, per unit: 200 mph, 320 km/h, 80 m/s at the end
+// As in tools/gen_dial.py: the ring's segments, where it starts and how far it goes (clockwise from the right), its
+// radius and a segment's picture in parts of the dial's size.
+constexpr int kDialSegs = 54, kDialMarks = 8;
+constexpr float kDialStart = 135.f, kDialSweep = 270.f, kDialRing = 0.425f, kDialBox = 0.125f;
+
+// ---- settings (settings.ini: speedo_on, speedo_units, speedo_pos, speedo_style, speedo_size) ----
 bool g_on = false;
 int g_units = MPH;
 int g_place = BOTTOM_RIGHT;
+int g_style = DIAL;
+int g_size = 1;
 
 // ---- per frame ----
 constexpr float kSmooth = 0.12f;      // display time constant, seconds
@@ -59,6 +75,8 @@ void save() {
     ini.seti("speedo_on", g_on);
     ini.set("speedo_units", kUnitNames[g_units]);
     ini.seti("speedo_pos", g_place);
+    ini.set("speedo_style", g_style == CLASSIC ? "classic" : "dial");
+    ini.seti("speedo_size", g_size);
     ini.save(iniPath(), nullptr);
 }
 
@@ -130,6 +148,8 @@ void load() {
     for (int i = 0; i < UNIT_COUNT; ++i)
         if (u == kUnitNames[i]) g_units = i;
     g_place = std::max(0, std::min(PLACE_COUNT - 1, ini.geti("speedo_pos", g_place)));
+    g_style = util::lower(util::trim(ini.get("speedo_style", "dial"))) == "classic" ? CLASSIC : DIAL;
+    g_size = std::max(0, std::min(2, ini.geti("speedo_size", g_size)));
 }
 
 int buildMenu() {
@@ -139,6 +159,11 @@ int buildMenu() {
             if (!g_on) g_have = false;
             save();
         })
+        .list("Style", &g_style, std::vector<std::string>(kStyleNames, kStyleNames + STYLE_COUNT),
+              "Octane Dial: a round gauge that lights up with your speed. Classic: the small panel with the number.", [] { save(); })
+        .markNew("1.1.0")
+        .list("Dial Size", &g_size, std::vector<std::string>(kSizeNames, kSizeNames + 3), "How large the Octane Dial is.", [] { save(); })
+        .markNew("1.1.0")
         .list("Units", &g_units, std::vector<std::string>(kUnitNames, kUnitNames + UNIT_COUNT),
               "Miles per hour, kilometres per hour or metres per second.", [] { save(); })
         .list("Position", &g_place, std::vector<std::string>(kPlaceNames, kPlaceNames + PLACE_COUNT),
@@ -206,8 +231,53 @@ void tick(double now) {
     }
 }
 
+namespace {
+int g_face = -2, g_seg[kDialSegs];  // pictures; -2: not looked for yet, -1: not there
+bool dialReady() {
+    if (g_face == -2) {
+        g_face = ui::loadImage("dial\\face.png");
+        for (int i = 0; i < kDialSegs; ++i) {
+            g_seg[i] = ui::loadImage(util::fmt("dial\\seg_%02d.png", i));
+            if (g_seg[i] < 0) g_face = -1;
+        }
+        if (g_face < 0) util::log("Kerosene\\dial\\ pictures missing: the speedometer uses the Classic style");
+    }
+    return g_face >= 0;
+}
+
+void drawDial() {
+    const float aspect = ui::winAspect(), size = kDialSize[g_size], w = size / aspect;
+    float x = 1.f - w - 0.026f / aspect, y = 0.955f - size;
+    if (g_place == BOTTOM_CENTRE) x = 0.5f - w * 0.5f;
+    if (g_place == TOP_RIGHT) y = 0.045f;
+    auto X = [&](float f) { return x + f * w; };
+    auto Y = [&](float f) { return y + f * size; };
+    auto angle = [](float f) { return (kDialStart + kDialSweep * f) * 0.01745329252f; };
+
+    // Faster than the scale (aircraft, Top Speed Boost): twice the scale, until you change vehicles or reset the peak.
+    int step = kDialStep[g_units];
+    while (g_peak * kPerMps[g_units] > float(step * kDialMarks) && step < 1000) step *= 2;
+    const float speed = g_shown * kPerMps[g_units], lit = speed / float(step * kDialMarks) * float(kDialSegs);
+
+    ui::image(g_face, x, y, w, size, 1.f);
+    for (int i = 0; i < kDialSegs && float(i) < lit; ++i) {
+        const float a = angle((float(i) + 0.5f) / float(kDialSegs));
+        ui::image(g_seg[i], X(0.5f + kDialRing * std::cos(a) - kDialBox * 0.5f), Y(0.5f + kDialRing * std::sin(a) - kDialBox * 0.5f), kDialBox * w,
+                  kDialBox * size, std::min(1.f, lit - float(i)));
+    }
+    for (int k = 0; k <= kDialMarks; ++k) {
+        const float a = angle(float(k) / float(kDialMarks));
+        ui::text(util::fmt("%d", step * k), X(0.5f + 0.295f * std::cos(a)), Y(0.5f + 0.295f * std::sin(a)), 0.050f * size, 0xA59CBDFF, 1);
+    }
+    ui::text(util::fmt("%d", int(speed + 0.5f)), X(0.5f), Y(0.49f), 0.190f * size, 0xFFFFFFFF, 1);
+    ui::text(kUnitLabels[g_units], X(0.5f), Y(0.625f), 0.056f * size, 0x19F0FFFF, 1);
+    ui::text(util::fmt("PEAK %s", inUnits(g_peak).c_str()), X(0.5f), Y(0.86f), 0.050f * size, 0xA59CBDFF, 1);
+}
+}  // namespace
+
 void draw() {
     if (!g_on || !g_have || ui::hidden()) return;
+    if (g_style == DIAL && dialReady()) return drawDial();
     // Everything in fractions of the window height (W() turns a height fraction into a width), so the panel
     // keeps its shape and scale at any resolution.
     const float aspect = ui::winAspect();
