@@ -1,8 +1,9 @@
 # Kerosene v0.11.0-alpha
 
-> **Kerosene-VN** is a personal fork of [Kerosene](https://github.com/ACDevkit/Kerosene) 0.11.0-alpha by ACDevkit, with two changes:
+> **Kerosene-VN** is a personal fork of [Kerosene](https://github.com/ACDevkit/Kerosene) 0.11.0-alpha by ACDevkit, with three changes:
 > **Add BuckMe pays in through the game's own transaction** (realKarasu's pull request [#98](https://github.com/ACDevkit/Kerosene/pull/98);
-> Lock and Set BuckMe stay off), and **jaxe is recognised**, with keys of its own (F12 opens the menu). Everything else is Kerosene as
+> Lock and Set BuckMe stay off), and **jaxe is recognised**, with keys of its own (F12 opens the menu), and
+> **Player > Unlocks** opens the parts, weapons and clothes locked behind challenges (experimental). Everything else is Kerosene as
 > released. Builds come from GitHub Actions (artifact `Kerosene-asi`). MIT, as Kerosene.
 
 <p align="center">

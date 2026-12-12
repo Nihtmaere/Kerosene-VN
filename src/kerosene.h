@@ -196,12 +196,18 @@ bool parts(const Info& info, std::vector<Part>* out);             // the parts f
 bool addPart(const Info& info, uint64_t def);                     // the game's own add, no kit check (1.0.2.1 only)
 // The item definitions with these hashes, from the game's mod item catalog (0 where none; false: unreadable).
 bool findItems(const uint32_t* hashes, int n, uint64_t* out);
+bool modItems(std::vector<uint32_t>* out);  // every vehicle part of that catalog (Kerosene-VN, Unlocks); false: unreadable
 // The game's paint items (0.10.2, PR #23 by Marek-Codex): every mod item of the item database that is a paint, with
 // the slot it goes in and its colour, read once from the game (1.0.2.1 only; empty elsewhere or if it can't be read).
 struct PaintItem { uint32_t item = 0, slot = 0; uint8_t r = 0, g = 0, b = 0; };
 const std::vector<PaintItem>& paints();
 const PaintItem* nearestPaint(uint32_t slotHash, int r, int g, int b);  // the closest colour for that slot, or null
 }  // namespace vmods
+// Unlocks (unlocks.cpp, Kerosene-VN): challenge, race and story rewards unlocked for the shops. UI fiber only.
+namespace unlocks {
+int buildMenu();
+void tick(double now);
+}  // namespace unlocks
 // Vehicle Mods (vehcustom.cpp, 0.10.2): live custom paint and nitrous through the game's own mod items.
 namespace vcustom {
 int buildMenu(const std::function<void(ui::Menu&)>& afterPaint = {});  // Vehicle Modifications; afterPaint adds rows after Paint
@@ -548,6 +554,7 @@ int inventoryOf(const Ped& p);                                        // -1: not
 // keepStory false: an outfit the game holds for them (a mission outfit, or one it composed while they wore someone's look)
 // is cleared first (kept for Restore Story Outfit), so the game's next dressing is the wardrobe too.
 bool dressFromWardrobe(bool keepStory = true);
+std::vector<uint32_t> unlockableItems();  // every catalog piece but the ones the game never hands out (Kerosene-VN, Unlocks)
 std::vector<uint32_t> wornItems();  // what the wardrobe of the lead you are says they wear (items)
 uint32_t heldOutfit();              // the outfit the game holds for the lead you are now (0 none)
 void clearHeldOutfit();             // the outfit the game holds for the lead you are cleared (kept for Restore Story Outfit)

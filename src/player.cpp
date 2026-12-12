@@ -846,6 +846,7 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
     ui::get(heatM).remember = false;  // a heat doesn't outlive the session: its switches never come back (Remember Options)
     const int criminalM = criminal::buildMenu();
     const int relationM = relation::buildMenu();
+    const int unlocksM = unlocks::buildMenu();
     ui::get(id)
         .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
                 changed(&State::god))
@@ -865,6 +866,8 @@ int buildMenu(int wardrobeM, int modelChangerM, int animsM) {
         .link("First Person", firstPersonM, "The game's own first-person view, also in vehicles (hotkey: Settings > Hotkeys).")
         .val([] { return std::string(firstperson::on() ? "On" : "Off"); })
         .link("Cash & Bank", cashM, "Your wallet and your BuckMe bank balance: see them, add to them, set the wallet.")
+        .link("Unlocks", unlocksM, "Underglow, wheels, weapons and clothes the game keeps for challenges, races and the story: "
+              "unlocked in the shops.")
         .link("Jason & Lucia", storyM, "Their Criminal Profile, their Relationship, and bringing the other one to you.");
     // ---- Health & Abilities ----
     ui::get(abilitiesM)

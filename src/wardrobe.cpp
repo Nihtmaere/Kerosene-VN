@@ -3600,4 +3600,11 @@ void testTakeAll() { takeAll(); }
 void testStoryLook(int index) { g_liveMode = Live::Story; liveLook(index); }
 int testStoryLastLook() { return game::exists(persPed()) ? lastLook(persPed()) : -1; }
 
+std::vector<uint32_t> unlockableItems() {
+    std::vector<uint32_t> out;
+    for (const CatItem& c : kItems)
+        if (!(c.flags & kFlagNever)) out.push_back(c.id);
+    return out;
+}
+
 }  // namespace wardrobe

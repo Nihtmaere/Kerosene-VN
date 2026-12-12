@@ -1,0 +1,20 @@
+# Unlocks (Kerosene-VN, 2026-12-12): static analysis of game build 1.0.2.1, nothing checked in game yet
+
+Read with Windows' own dbgeng.dll from the executable on disk (nothing was run).
+
+- `UNLOCK_IS_UNLOCKED` 0x49FBF18A3B499F38 -> handler 0x044CB870 -> 0x01500390(item): the item is in the table
+  (0x015003E0) and its flag byte has bit 2 (0x0093E920(table, item, mask)). VISIBLE asks for bit 4, _UNLOCK_IS_NEW for 1
+  (0x044D2560), _UNLOCK_IS_LOOTABLE for 0x10 (0x044D25B0). The game's own code calls 0x0093E920 directly too.
+- Table: pointer at 0x0A922F90. +0 u32 capacity (power of two), +4 u32 count, +8 entries of 16 bytes {u32 item, u32, u8* flags},
+  +28 lock, +48 state bits (1: loading, quiet), +70 a second map with the "new" markers.
+- 0x0093EA00(table, item, flags) sets the byte (bit 1 kept) and tells the listeners. Only caller: ApplyUnlock
+  0x0093E830(table, {u32 item, u8 flags, u32}*, u32 reason).
+- ApplyUnlock's callers: 0x02EBA930 and 0x02ECE1F0 (an inventory transaction carries unlocks: an award just given), and
+  0x0287AD40 / 0x0287AFA0 (a save loading): the table is emptied (0x02B25EF0), then for every award of the award list the
+  number the player holds (0x00B1EF00, inventory 0xC0000002) is replayed, reason 0x781E7A31. So unlocks aren't saved:
+  they follow from the awards held.
+- Not done: giving the award itself (that would complete the challenge for good). The award items and which challenge
+  gives which aren't mapped.
+
+To check in game: the counts line `unlocks: table ...` in ViceHook.log; a locked underglow and wheel set in a mod shop, and
+a locked gun in a gun store, with the switch off, then on; bought things after the switch is off and after a reload.
