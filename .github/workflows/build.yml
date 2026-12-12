@@ -62,6 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}  # this repository, never the one it was forked from
         run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then echo "$GITHUB_REF_NAME is already released: left as it is"; exit 0; fi
           version="${GITHUB_REF_NAME#v}"
           grep -q "OCTANE_VERSION  *\"$version\"" src/version.h || { echo "src/version.h isn't $version"; exit 1; }
           cp release/OCTANE-INSTALL.txt Octane/INSTALL.txt
