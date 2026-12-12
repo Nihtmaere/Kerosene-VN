@@ -28,13 +28,16 @@ Everything is in the [changelog](CHANGELOG.md).
 
 ## Install
 
-Builds come from [GitHub Actions](../../actions) (artifact **Octane**; downloading needs a GitHub account). Close the
-game, then put `Kerosene.asi` and the `Kerosene` folder in your emulator's `mods` folder, beside `ViceHook.dll` from
-[Kerosene's download](https://github.com/ACDevkit/Kerosene/releases/tag/v0.11.0-alpha). Your `settings.ini` stays.
+**[Download the latest release](https://github.com/Nihtmaere/Octane/releases/latest)**, close the game and follow `INSTALL.txt`
+in the zip ([also here](release/OCTANE-INSTALL.txt)):
 
-The files are still called `Kerosene.asi` and `Kerosene\` on purpose: launchers, addons and your saved settings look for
-those names. Octane replaces Kerosene, so keep only one of them. Don't use Kerosene's `update.bat`: it would put
-Kerosene back.
+- **jaxe:** `Kerosene.asi` goes in `kerosene-patched`, the `Kerosene` folder in `kerosene\mods`. jaxe overwrites what you
+  put straight into `mods`.
+- **Other emulators:** install [Kerosene 0.11.0](https://github.com/ACDevkit/Kerosene/releases/tag/v0.11.0-alpha) first
+  (Octane runs on its `ViceHook.dll`), then copy both into the same `mods` folder.
+
+The files keep Kerosene's names on purpose: launchers, addons and your saved settings look for them. Octane replaces
+Kerosene, so keep only one of the two. Don't use Kerosene's updaters: they would put Kerosene back.
 
 ## Features
 

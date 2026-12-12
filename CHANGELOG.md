@@ -5,7 +5,7 @@ Octane is based on Kerosene by ACDevkit: the entries from 0.11.0-alpha down are 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
-## Octane 1.0.0 (based on Kerosene 0.11.0-alpha, unreleased)
+## Octane 1.0.0 (2026-12-12, based on Kerosene 0.11.0-alpha)
 
 - **A name and look of its own: Octane.** New logo and a purple, blue and cyan theme (Settings > Appearance > Accent Color; picked
   once, at the first start). The readme credits Kerosene by ACDevkit, and About still names the people behind each feature.

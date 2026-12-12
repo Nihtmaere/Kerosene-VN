@@ -1,0 +1,35 @@
+OCTANE 1.0.0
+A story-mode menu for GTA VI, made by Nihtmaere. Based on Kerosene by ACDevkit (MIT).
+https://github.com/Nihtmaere/Octane
+
+Made for game version 1.0.2.1 (Xbox Series). Story mode only.
+
+
+INSTALL (close the game first, and keep a copy of your saves)
+
+ jaxe
+   1. In jaxe's launcher, set "Kerosene menu (F12)" to On and start the game once, then close it.
+   2. Copy Kerosene.asi into jaxe's "kerosene-patched" folder (keep a copy of the old one).
+   3. Copy the Kerosene folder into jaxe's "kerosene\mods" folder (replace the files there).
+   jaxe copies both into "mods" every time it starts the game, so files put straight into "mods" are overwritten.
+   Don't press "Update Kerosene" in the launcher: it downloads Kerosene's files again.
+
+ Other emulators
+   1. Install Kerosene 0.11.0 for your emulator first. Octane runs on its ViceHook.dll:
+      https://github.com/ACDevkit/Kerosene/releases/tag/v0.11.0-alpha
+   2. Copy Kerosene.asi and the Kerosene folder from this zip into the same "mods" folder (replace the files there).
+   Don't run Kerosene's update.bat afterwards: it would put Kerosene back.
+
+ The files keep Kerosene's names on purpose: launchers, addons and saved settings look for them. Octane replaces
+ Kerosene, so keep only one of the two. Your settings, outfits and bookmarks are kept.
+
+
+OPEN THE MENU
+   F12 under jaxe. Elsewhere F7 (VIctory, foxhound, Ocean Drive), F6 (darner), F5 (Nerr) or F4 (larp, Vodka and others).
+   On a pad: RB + d-pad left (R1 + left). Change it in Settings > Hotkeys.
+
+
+GO BACK
+   Install Kerosene again (jaxe: "Update Kerosene", then put your backup of kerosene-patched\Kerosene.asi back).
+
+Licences: the "licenses" folder. Not affiliated with Rockstar Games or Take-Two.

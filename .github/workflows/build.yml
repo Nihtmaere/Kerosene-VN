@@ -7,6 +7,7 @@ name: Build
 on:
   push:
     branches: [main, "octane*"]
+    tags: ["v*"]  # a version tag (v1.0.0) also publishes the release, see the release job
   pull_request:
   workflow_dispatch:
 
@@ -41,3 +42,29 @@ jobs:
         with:
           name: Octane
           path: out/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to create the release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Octane
+          path: Octane
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}  # this repository, never the one it was forked from
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "OCTANE_VERSION  *\"$version\"" src/version.h || { echo "src/version.h isn't $version"; exit 1; }
+          cp release/OCTANE-INSTALL.txt Octane/INSTALL.txt
+          (cd Octane && zip -qr "../Octane-$version.zip" .)
+          sha256sum "Octane-$version.zip" > "Octane-$version-SHA256.txt"
+          gh release create "$GITHUB_REF_NAME" "Octane-$version.zip" "Octane-$version-SHA256.txt" --title "Octane $version" --notes-file release/OCTANE-NOTES.md --verify-tag
