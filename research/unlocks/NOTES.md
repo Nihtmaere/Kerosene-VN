@@ -16,5 +16,15 @@ Read with Windows' own dbgeng.dll from the executable on disk (nothing was run).
 - Not done: giving the award itself (that would complete the challenge for good). The award items and which challenge
   gives which aren't mapped.
 
+## In game, 2026-12-12 (first version)
+
+- Table 28,028 items: 0 of the mod catalog's 52,783 part hashes are in it, 6,205 clothes, 114 weapon names, 21,709 others.
+  56 weapons went from locked to unlocked + visible, and the gun store still showed the lock ("Get gold in all ranges").
+- Flag names, from 0x00609C10: UF_NEW 1, UF_UNLOCKED 2, UF_VISIBLE 4, UF_PURCHASABLE 8 (0x74E82225), UF_LOOTABLE 0x10. The native
+  0xA690DB2A8556E584 (0x044CB810 -> 0x020F4290) asks for 8, and the first version never set it.
+- The table's items are catalog ids. Catalog in memory: pointer at 0x0ABB75A0, +58 entries of 0x68 bytes (id +10, class +18),
+  +60 u16 count (as 0x00A0F160 and 0x01DF7560 walk it). Classes: vehiclemod 7A5E4819, weapon E68A4A98, weapon_mod C38FD3EF.
+- 0x02AD1940 (the engine's own "is it unlocked") says yes for an item that isn't in the table.
+
 To check in game: the counts line `unlocks: table ...` in ViceHook.log; a locked underglow and wheel set in a mod shop, and
 a locked gun in a gun store, with the switch off, then on; bought things after the switch is off and after a reload.

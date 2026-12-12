@@ -185,28 +185,6 @@ bool guardedFindItems(const uint32_t* hashes, int n, uint64_t* out) {
         return false;
     }
 }
-// Every mod item's hash, at most cap. -1: unreadable.
-int guardedModItems(uint32_t* out, int cap) {
-    __try {
-        const uint64_t cat = *reinterpret_cast<const uint64_t*>(g_base + kModItemCatalogRva);
-        const uint64_t db = *reinterpret_cast<const uint64_t*>(g_base + kItemDatabaseBaseRva);
-        if (!pointerLike(cat) || !pointerLike(db)) return -1;
-        const uint32_t count = *reinterpret_cast<const uint32_t*>(cat + 0x14);
-        const uint64_t offsetsAt = *reinterpret_cast<const uint64_t*>(cat + 0x18);
-        if (count == 0 || count > 262144 || !pointerLike(offsetsAt)) return -1;
-        const auto* offsets = reinterpret_cast<const uint32_t*>(offsetsAt);
-        int n = 0;
-        for (uint32_t i = 0; i < count && n < cap; ++i) {
-            if (!offsets[i]) continue;
-            const auto* e = reinterpret_cast<const uint8_t*>(db + offsets[i]);
-            const uint32_t h = *reinterpret_cast<const uint32_t*>(e + 0x20);
-            if (e[0x19] == 1 && h) out[n++] = h;
-        }
-        return n;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        return -1;
-    }
-}
 }  // namespace
 
 // The parts fitted now: CVehicleModComponent +0x304 count, +0x308 array of item defs, each def's hash at +0x20 (the
@@ -226,15 +204,6 @@ bool parts(const Info& info, std::vector<Part>* out) {
 bool findItems(const uint32_t* hashes, int n, uint64_t* out) {
     for (int k = 0; k < n; ++k) out[k] = 0;
     return check() && guardedFindItems(hashes, n, out);
-}
-
-bool modItems(std::vector<uint32_t>* out) {
-    out->clear();
-    if (!check()) return false;
-    out->resize(262144);
-    const int n = guardedModItems(out->data(), int(out->size()));
-    out->resize(n > 0 ? size_t(n) : 0);
-    return n > 0;
 }
 
 bool addPart(const Info& info, uint64_t def) {
@@ -379,10 +348,6 @@ bool parts(const Info&, std::vector<Part>* out) {
 bool addPart(const Info&, uint64_t) { return false; }
 bool findItems(const uint32_t*, int n, uint64_t* out) {
     for (int k = 0; k < n; ++k) out[k] = 0;
-    return false;
-}
-bool modItems(std::vector<uint32_t>* out) {
-    out->clear();
     return false;
 }
 const std::vector<PaintItem>& paints() {

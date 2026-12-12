@@ -2,8 +2,11 @@
 //
 // How the game does it (static analysis of game build 1.0.2.1, 2026-12-12; notes in research/unlocks/NOTES.md):
 //   g_Unlocks (0x0A922F90) -> the unlock table: +0 u32 capacity (a power of two), +4 u32 count, +8 entries of 16 bytes
-//   { u32 item hash, u32, u8* flags }, +28 its lock, +48 state bits. A flag byte: 1 new, 2 unlocked, 4 visible, 0x10
-//   lootable. UNLOCK_IS_UNLOCKED and the shops' own code both read bit 2 of it (0x0093E920).
+//   { u32 item, u32, u8* flags }, +28 its lock, +48 state bits. A flag byte (0x00609C10 turns the data's names into bits):
+//   UF_NEW 1, UF_UNLOCKED 2, UF_VISIBLE 4, UF_PURCHASABLE 8, UF_LOOTABLE 0x10. The native 0xA690DB2A8556E584 asks for 8.
+//   The first version set only 2 and 4: in game a gun then counted as unlocked and the store still showed its lock.
+//   The items are the catalog's ids (g_Catalog 0x0ABB75A0: +58 entries of 0x68 bytes, id at +10, class at +18, +60 u16
+//   count). A vehicle part's hash in the mod catalog (vehmods.cpp) is another number, and isn't in this table.
 //   ApplyUnlock (0x0093E830): (table*, { u32 item, u8 flags, u32 }*, u32 reason). Every reward goes through it. When a save
 //   loads, the game empties the table and replays every award the player holds through it, with reason 0x781E7A31, which
 //   also keeps the "new" markers and messages quiet.
@@ -11,7 +14,7 @@
 // is given: challenges, races and their progress stay as they are, and nothing of it is in the save. A load puts the
 // game's own locks back, so the table is looked at again every few seconds while a switch is on.
 //
-// Only vehicle parts, weapons and wardrobe pieces are touched. The same table also holds the story's own unlocks (gadgets,
+// Only vehicle parts, weapons with their attachments, and wardrobe pieces are touched. The same table also holds the story's own unlocks (gadgets,
 // features, shops): those are left alone.
 #include "kerosene.h"
 
@@ -27,15 +30,20 @@ enum Kind : uint8_t { kParts, kWeapons, kClothes, kKinds };
 const char* const kKindNames[kKinds] = {"vehicle parts", "weapons", "clothes"};
 bool g_on[kKinds] = {};
 
-constexpr uint8_t kUnlocked = 2, kVisible = 4, kOpen = kUnlocked | kVisible;
+constexpr uint8_t kUnlocked = 2, kVisible = 4, kPurchasable = 8, kOpen = kUnlocked | kVisible | kPurchasable;
+// The catalog's classes (joaat of the names).
+constexpr uint32_t kClassPart = 0x7A5E4819u, kClassWeapon = 0xE68A4A98u, kClassAttachment = 0xC38FD3EFu;  // vehiclemod, weapon, weapon_mod
+constexpr int kMaxCatalog = 65535;
 constexpr double kEvery = 5.0;      // seconds between looks at the table while a switch is on
 constexpr size_t kPerFrame = 300;   // items changed in one frame
 constexpr uint32_t kMaxTable = 1u << 18;
 
 struct Row { uint32_t item; uint8_t flags; };
 struct Job { uint32_t item; uint8_t flags; };
+struct CatalogItem { uint32_t item, cls; };
 
 std::vector<std::pair<uint32_t, uint8_t>> g_known;  // item -> Kind, sorted by item
+std::vector<std::pair<uint32_t, uint32_t>> g_classes;  // every catalog item -> its class, sorted by item
 bool g_knownDone = false;
 int g_knownTries = 0;
 std::unordered_map<uint32_t, uint8_t> g_before;     // items unlocked here -> their flags before
@@ -51,6 +59,7 @@ bool g_looked = false;
 constexpr uint32_t kImageSize = 0x0B06D000u;
 constexpr uint64_t kTableRva = 0x0A922F90;
 constexpr uint64_t kApplyRva = 0x0093E830;
+constexpr uint64_t kCatalogRva = 0x0ABB75A0;
 constexpr uint32_t kReasonLoading = 0x781E7A31u;
 const uint8_t kApplySig[] = {0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x28, 0x44, 0x89, 0xC3, 0x48, 0x89, 0xD7,
                              0x48, 0x89, 0xCE, 0xE8, 0xCA, 0x00, 0x00, 0x00, 0x84, 0xC0, 0x0F, 0x85, 0x91, 0x00};
@@ -112,6 +121,23 @@ int guardedRead(Row* out, int cap) {
         return -1;
     }
 }
+// The item catalog: every item's id and class. -1: not loaded yet or unreadable.
+int guardedCatalog(CatalogItem* out, int cap) {
+    __try {
+        const uint64_t cat = *reinterpret_cast<const uint64_t*>(g_base + kCatalogRva);
+        if (!pointerLike(cat)) return -1;
+        const uint64_t at = *reinterpret_cast<const uint64_t*>(cat + 0x58);
+        const int count = *reinterpret_cast<const uint16_t*>(cat + 0x60);
+        if (!count || count > cap || !pointerLike(at)) return -1;
+        for (int i = 0; i < count; ++i) {
+            out[i].item = *reinterpret_cast<const uint32_t*>(at + uint64_t(i) * 0x68 + 0x10);
+            out[i].cls = *reinterpret_cast<const uint32_t*>(at + uint64_t(i) * 0x68 + 0x18);
+        }
+        return count;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return -1;
+    }
+}
 bool guardedApply(uint32_t item, uint8_t flags) {
     Change c = {};
     c.item = item;
@@ -129,27 +155,40 @@ bool guardedApply(uint32_t item, uint8_t flags) {
 int g_state = -1;
 bool check() { return false; }
 int guardedRead(Row*, int) { return -1; }
+int guardedCatalog(CatalogItem*, int) { return -1; }
 bool guardedApply(uint32_t, uint8_t) { return false; }
 #endif
 
 // Which items are vehicle parts, weapons or wardrobe pieces. False: the game's part catalog isn't readable yet.
 bool buildKnown() {
     if (g_knownDone) return true;
-    std::vector<uint32_t> ids;
-    const bool parts = vmods::modItems(&ids);
-    if (!parts && ++g_knownTries < 5) return false;
+    std::vector<CatalogItem> items(static_cast<size_t>(kMaxCatalog));
+    const int n = guardedCatalog(items.data(), kMaxCatalog);
+    if (n < 0 && ++g_knownTries < 5) return false;
+    items.resize(n > 0 ? size_t(n) : 0);
     g_known.clear();
-    for (uint32_t h : ids) g_known.emplace_back(h, uint8_t(kParts));
+    g_classes.clear();
+    for (const CatalogItem& c : items) {
+        g_classes.emplace_back(c.item, c.cls);
+        if (c.cls == kClassPart) g_known.emplace_back(c.item, uint8_t(kParts));
+    }
+    std::sort(g_classes.begin(), g_classes.end());
     const size_t nParts = g_known.size();
+    for (const CatalogItem& c : items)
+        if (c.cls == kClassWeapon || c.cls == kClassAttachment) g_known.emplace_back(c.item, uint8_t(kWeapons));
     for (const auto& w : kWeaponTable) g_known.emplace_back(w.hash, uint8_t(kWeapons));
     const size_t nWeapons = g_known.size() - nParts;
     for (uint32_t h : wardrobe::unlockableItems()) g_known.emplace_back(h, uint8_t(kClothes));
     const size_t nClothes = g_known.size() - nParts - nWeapons;
     std::sort(g_known.begin(), g_known.end());
     g_knownDone = true;
-    util::log("unlocks: items known: %zu vehicle parts%s, %zu weapon names, %zu wardrobe pieces", nParts,
-              parts ? "" : " (the part catalog couldn't be read)", nWeapons, nClothes);
+    util::log("unlocks: items known: catalog %d, %zu vehicle parts, %zu weapons and attachments, %zu wardrobe pieces", n, nParts, nWeapons,
+              nClothes);
     return true;
+}
+uint32_t classOf(uint32_t item) {
+    const auto it = std::lower_bound(g_classes.begin(), g_classes.end(), std::make_pair(item, uint32_t(0)));
+    return it != g_classes.end() && it->first == item ? it->second : 0;  // 0: no catalog item (a feature, a shop, an award)
 }
 int kindOf(uint32_t item) {
     const auto it = std::lower_bound(g_known.begin(), g_known.end(), std::make_pair(item, uint8_t(0)));
@@ -165,6 +204,9 @@ bool look() {
     const int n = guardedRead(rows.data(), int(rows.size()));
     if (n <= 0) return false;
     int inTable[kKinds] = {}, locked[kKinds] = {}, others = 0, othersLocked = 0;
+    const bool first = !g_looked;
+    std::unordered_map<uint32_t, int> classes;        // first look: what the locked items left alone are
+    int byFlags[kKinds][16] = {};                     // first look: how many of each kind have which of the bits 1 to 8
     g_jobs.clear();
     g_nextJob = 0;
     for (int i = 0; i < n; ++i) {
@@ -174,10 +216,12 @@ bool look() {
         if (k < 0) {
             ++others;
             othersLocked += !(r.flags & kUnlocked);
+            if (first && !(r.flags & kUnlocked)) ++classes[classOf(r.item)];
             continue;
         }
         ++inTable[k];
-        locked[k] += !(r.flags & kUnlocked);
+        locked[k] += !open;
+        if (first) ++byFlags[k][r.flags & 15];
         if (g_on[k]) {
             if (open) continue;
             g_before[r.item] = r.flags;
@@ -189,13 +233,23 @@ bool look() {
             g_before.erase(b);
         }
     }
-    const bool first = !g_looked;
     g_looked = true;
     for (int k = 0; k < kKinds; ++k) g_inTable[k] = inTable[k], g_locked[k] = locked[k];
     if (first || !g_jobs.empty())
         util::log("unlocks: table %d items: vehicle parts %d (%d locked), weapons %d (%d locked), clothes %d (%d locked), others "
                   "%d (%d locked, left alone); %zu to change", n, inTable[kParts], locked[kParts], inTable[kWeapons],
                   locked[kWeapons], inTable[kClothes], locked[kClothes], others, othersLocked, g_jobs.size());
+    if (first) {
+        std::string s;
+        for (const auto& c : classes) s += util::fmt(" %08X:%d", c.first, c.second);
+        util::log("unlocks: locked and left alone, by class (00000000: no catalog item):%s", s.c_str());
+        for (int k = 0; k < kKinds; ++k) {
+            s.clear();
+            for (int f = 0; f < 16; ++f)
+                if (byFlags[k][f]) s += util::fmt(" %d:%d", f, byFlags[k][f]);
+            util::log("unlocks: %s by flags (1 new, 2 unlocked, 4 visible, 8 purchasable):%s", kKindNames[k], s.c_str());
+        }
+    }
     return true;
 }
 void switched() {
@@ -215,8 +269,8 @@ int buildMenu() {
         .toggle("Vehicle Parts", &g_on[kParts], "Underglow, wheels and every other vehicle part the game keeps for a challenge, a "
                 "race or the story: unlocked in the mod shops. Open the shop's menu again after switching it.", switched)
         .exp()
-        .toggle("Weapons", &g_on[kWeapons], "Weapons the game keeps for a challenge or the story: unlocked in the gun stores. To "
-                "have one at once, use Weapons > Loadouts.", switched)
+        .toggle("Weapons", &g_on[kWeapons], "Weapons and attachments the game keeps for a challenge or the story: unlocked in the gun "
+                "stores. To have a weapon at once, use Weapons > Loadouts.", switched)
         .exp()
         .toggle("Clothes & Looks", &g_on[kClothes], "Clothes, hair, tattoos and accessories kept for a challenge or the story: "
                 "unlocked in their shops. Pieces the game never hands out (probably cut) stay as they are.", switched)

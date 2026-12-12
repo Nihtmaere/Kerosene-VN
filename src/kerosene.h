@@ -196,7 +196,6 @@ bool parts(const Info& info, std::vector<Part>* out);             // the parts f
 bool addPart(const Info& info, uint64_t def);                     // the game's own add, no kit check (1.0.2.1 only)
 // The item definitions with these hashes, from the game's mod item catalog (0 where none; false: unreadable).
 bool findItems(const uint32_t* hashes, int n, uint64_t* out);
-bool modItems(std::vector<uint32_t>* out);  // every vehicle part of that catalog (Kerosene-VN, Unlocks); false: unreadable
 // The game's paint items (0.10.2, PR #23 by Marek-Codex): every mod item of the item database that is a paint, with
 // the slot it goes in and its colour, read once from the game (1.0.2.1 only; empty elsewhere or if it can't be read).
 struct PaintItem { uint32_t item = 0, slot = 0; uint8_t r = 0, g = 0, b = 0; };
