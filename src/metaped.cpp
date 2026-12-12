@@ -238,13 +238,18 @@ int g_state = 0;        // 0 unchecked, 1 ready, -1 not this build
 bool g_faulted = false; // a fault switches it off for the session
 std::string g_why;
 
+// Can [p, p + n) be read? One byte of each page is copied by ReadProcessMemory, which fails instead of faulting.
+// Not VirtualQuery (Kerosene-VN): that walks the rest of the region to size it, about 3 ms a call in the game's memory
+// under larp and jaxe. worn() asks some four times a piece, and Wear Their Look's guard calls it twice a second: over half
+// a second for a lead in 46 pieces, so the guard ran again every frame (1.9 fps, 2026-12-12).
 bool readable(uint64_t p, size_t n) {
     if (p < 0x10000 || p + n < p) return false;
-    MEMORY_BASIC_INFORMATION mi;
-    for (uint64_t q = p & ~0xFFFull; q < p + n; q += 0x1000)
-        if (!VirtualQuery(reinterpret_cast<void*>(q), &mi, sizeof(mi)) || mi.State != MEM_COMMIT ||
-            (mi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) || !(mi.Protect & 0xEE))
-            return false;
+    const HANDLE self = GetCurrentProcess();
+    for (uint64_t q = p; q < p + n; q = (q & ~0xFFFull) + 0x1000) {
+        uint8_t byte = 0;
+        SIZE_T got = 0;
+        if (!ReadProcessMemory(self, reinterpret_cast<const void*>(q), &byte, 1, &got) || got != 1) return false;
+    }
     return true;
 }
 bool same(uint64_t rva, const uint8_t* sig, size_t n) { return readable(g_base + rva, n) && memcmp(reinterpret_cast<const void*>(g_base + rva), sig, n) == 0; }
